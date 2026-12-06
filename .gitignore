@@ -10,3 +10,7 @@ probe_page.py
 probe_cors.py
 screenshots/
 *.png
+verify_gh_pages.py
+shots_gh_pages.py
+verify_gh_pages.json
+운영메모.md
