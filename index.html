@@ -659,89 +659,9 @@ function renderTop(screen) {
    7. 부트스트랩
    ================================================================== */
 function isValidBundle(b) {
-  /* 형식 정밀 검증 — 필수 필드·타입·ID 참조·content_version·버전 형식까지 확인한다. */
-  if (!b || typeof b !== 'object') return false;
-  /* API 버전(b.v): 'v1.1' 형식이어야 한다(서버와 호환되는 번들인지). */
-  if (typeof b.v !== 'string' || !/^v\d+\.\d+/.test(b.v)) return false;
-  if (!b.config || typeof b.config !== 'object') return false;
-  var daily = b.config.daily, iv = b.config.intervals;
-  if (!daily || typeof daily !== 'object') return false;
-  /* 하루 학습량: Daily_Sets 세트 크기와 같은 범위(STEP_1 5~6 · STEP_2 7 · STEP_3 8)여야 한다. */
-  var SIZE_RULE = { STEP_1: [5, 6], STEP_2: [7, 7], STEP_3: [8, 8] };
-  for (var i = 0; i < 3; i++) {
-    var rule = SIZE_RULE['STEP_' + (i + 1)];
-    var dn = daily['STEP_' + (i + 1)];
-    if (typeof dn !== 'number' || !isFinite(dn) || dn < 1 || dn > 30) return false;
-    if (dn < rule[0] || dn > rule[1]) return false;
-  }
-  if (Object.prototype.toString.call(iv) !== '[object Array]' || !iv.length) return false;
-  for (var j = 0; j < iv.length; j++) {
-    if (typeof iv[j] !== 'number' || !isFinite(iv[j]) || iv[j] < 1) return false;
-  }
-  if (b.config.contentVersion != null && !/^v\d+\.\d+/.test(String(b.config.contentVersion))) return false;
-  if (Object.prototype.toString.call(b.steps) !== '[object Array]' || b.steps.length !== 3) return false;
-  if (!b.words || typeof b.words !== 'object') return false;
-  if (!b.readings || typeof b.readings !== 'object') return false;
-  if (Object.prototype.toString.call(b.phrasal) !== '[object Array]') return false;
-  var wordIds = {};
-  for (var id in b.words) {
-    if (!Object.prototype.hasOwnProperty.call(b.words, id)) continue;
-    var w = b.words[id];
-    if (!w || typeof w !== 'object') return false;
-    if (!w.h || typeof w.h !== 'string') return false;
-    if (['STEP_1', 'STEP_2', 'STEP_3'].indexOf(w.s) < 0) return false;
-    if (Object.prototype.toString.call(w.se) !== '[object Array]' || !w.se.length) return false;
-    for (var k = 0; k < w.se.length; k++) {
-      var sn = w.se[k];
-      if (!sn || typeof sn !== 'object' || !sn.k || typeof sn.k !== 'string') return false;
-      if (sn.x != null && typeof sn.x !== 'string') return false;
-    }
-    wordIds[id] = true;
-  }
-  var stepIds = {};
-  for (var a = 0; a < b.steps.length; a++) {
-    var sd = b.steps[a];
-    if (!sd || ['STEP_1', 'STEP_2', 'STEP_3'].indexOf(sd.id) < 0 || stepIds[sd.id]) return false;
-    stepIds[sd.id] = true;
-    if (typeof sd.label !== 'string') return false;
-    if (Object.prototype.toString.call(sd.sets) !== '[object Array]') return false;
-    for (var s2 = 0; s2 < sd.sets.length; s2++) {
-      var set = sd.sets[s2];
-      if (!set || !set.id || typeof set.id !== 'string') return false;
-      if (typeof set.seq !== 'number') return false;
-      if (Object.prototype.toString.call(set.words) !== '[object Array]' || !set.words.length) return false;
-      var setRule = SIZE_RULE[sd.id];
-      if (!setRule || set.words.length < setRule[0] || set.words.length > setRule[1]) return false;
-      for (var w2 = 0; w2 < set.words.length; w2++) if (!wordIds[set.words[w2]]) return false;
-      if (set.readingId) {
-        var rd0 = b.readings[set.readingId];
-        if (!rd0 || !rd0.title || !rd0.passage || !rd0.ans) return false;
-      }
-    }
-  }
-  for (var rid in b.readings) {
-    if (!Object.prototype.hasOwnProperty.call(b.readings, rid)) continue;
-    var r = b.readings[rid];
-    if (!r || typeof r !== 'object' || !r.title || !r.passage || !r.q) return false;
-    if (Object.prototype.toString.call(r.o) !== '[object Array]' || r.o.length < 2) return false;
-    if (typeof r.ans !== 'string' || !r.ans) return false;
-  }
-  for (var p2 = 0; p2 < b.phrasal.length; p2++) {
-    var pv = b.phrasal[p2];
-    if (!pv || !pv.id || !pv.ph || ['STEP_1', 'STEP_2', 'STEP_3'].indexOf(pv.st) < 0) return false;
-  }
-  return true;
-}
-
-var API_URL = window.__VLAB_API_URL__ || '';
-var KEY_BUNDLE_CACHE = 'lt_vocab_bundle_cache';
-var KAKAO_INAPP = /KAKAOTALK/i.test(navigator.userAgent || '');
-var KEY_KAKAO_NOTICE = 'lt_vocab_kakao_notice';
-var BUNDLE_SOURCE = '';          // 'live' | 'cache'
-
-function isValidBundle(b) {
   /* 형식 정밀 검증 — 필수 필드·타입·ID 참조·content_version·버전 형식까지 확인한다.
-     하나라도 어긋나면 화면을 띄우지 않고 오류로 처리해 잘못된 콘텐츠가 학습에 섞이지 않게 한다. */
+     하나라도 어긋나면 화면을 띄우지 않고 오류로 처리해 잘못된 콘텐츠가 학습에 섞이지 않게 한다.
+     ※ 앱 전체에서 이 선언 하나만 쓴다(정적 빌드도 이 함수를 그대로 가져간다). */
   if (!b || typeof b !== 'object') return false;
   /* API 버전(b.v): 'v1.1' 형식이어야 한다(서버와 호환되는 번들인지). */
   if (typeof b.v !== 'string' || !/^v\d+\.\d+/.test(b.v)) return false;
@@ -815,6 +735,12 @@ function isValidBundle(b) {
   }
   return true;
 }
+
+var API_URL = window.__VLAB_API_URL__ || '';
+var KEY_BUNDLE_CACHE = 'lt_vocab_bundle_cache';
+var KAKAO_INAPP = /KAKAOTALK/i.test(navigator.userAgent || '');
+var KEY_KAKAO_NOTICE = 'lt_vocab_kakao_notice';
+var BUNDLE_SOURCE = '';          // 'live' | 'cache'
 
 /* 마지막으로 받아 둔 콘텐츠 — 오프라인이거나 서버가 잠시 막힐 때 쓴다. */
 function readBundleCache() {
