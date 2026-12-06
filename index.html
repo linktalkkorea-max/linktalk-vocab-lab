@@ -659,14 +659,20 @@ function renderTop(screen) {
    7. 부트스트랩
    ================================================================== */
 function isValidBundle(b) {
-  /* 형식 정밀 검증 — 필수 필드·타입·ID 참조·content_version까지 확인한다. */
+  /* 형식 정밀 검증 — 필수 필드·타입·ID 참조·content_version·버전 형식까지 확인한다. */
   if (!b || typeof b !== 'object') return false;
+  /* API 버전(b.v): 'v1.1' 형식이어야 한다(서버와 호환되는 번들인지). */
+  if (typeof b.v !== 'string' || !/^v\d+\.\d+/.test(b.v)) return false;
   if (!b.config || typeof b.config !== 'object') return false;
   var daily = b.config.daily, iv = b.config.intervals;
   if (!daily || typeof daily !== 'object') return false;
+  /* 하루 학습량: Daily_Sets 세트 크기와 같은 범위(STEP_1 5~6 · STEP_2 7 · STEP_3 8)여야 한다. */
+  var SIZE_RULE = { STEP_1: [5, 6], STEP_2: [7, 7], STEP_3: [8, 8] };
   for (var i = 0; i < 3; i++) {
+    var rule = SIZE_RULE['STEP_' + (i + 1)];
     var dn = daily['STEP_' + (i + 1)];
     if (typeof dn !== 'number' || !isFinite(dn) || dn < 1 || dn > 30) return false;
+    if (dn < rule[0] || dn > rule[1]) return false;
   }
   if (Object.prototype.toString.call(iv) !== '[object Array]' || !iv.length) return false;
   for (var j = 0; j < iv.length; j++) {
@@ -704,6 +710,8 @@ function isValidBundle(b) {
       if (!set || !set.id || typeof set.id !== 'string') return false;
       if (typeof set.seq !== 'number') return false;
       if (Object.prototype.toString.call(set.words) !== '[object Array]' || !set.words.length) return false;
+      var setRule = SIZE_RULE[sd.id];
+      if (!setRule || set.words.length < setRule[0] || set.words.length > setRule[1]) return false;
       for (var w2 = 0; w2 < set.words.length; w2++) if (!wordIds[set.words[w2]]) return false;
       if (set.readingId) {
         var rd0 = b.readings[set.readingId];
@@ -732,15 +740,21 @@ var KEY_KAKAO_NOTICE = 'lt_vocab_kakao_notice';
 var BUNDLE_SOURCE = '';          // 'live' | 'cache'
 
 function isValidBundle(b) {
-  /* 형식 정밀 검증 — 필수 필드·타입·ID 참조·content_version까지 확인한다.
+  /* 형식 정밀 검증 — 필수 필드·타입·ID 참조·content_version·버전 형식까지 확인한다.
      하나라도 어긋나면 화면을 띄우지 않고 오류로 처리해 잘못된 콘텐츠가 학습에 섞이지 않게 한다. */
   if (!b || typeof b !== 'object') return false;
+  /* API 버전(b.v): 'v1.1' 형식이어야 한다(서버와 호환되는 번들인지). */
+  if (typeof b.v !== 'string' || !/^v\d+\.\d+/.test(b.v)) return false;
   if (!b.config || typeof b.config !== 'object') return false;
   var daily = b.config.daily, iv = b.config.intervals;
   if (!daily || typeof daily !== 'object') return false;
+  /* 하루 학습량: Daily_Sets 세트 크기와 같은 범위(STEP_1 5~6 · STEP_2 7 · STEP_3 8)여야 한다. */
+  var SIZE_RULE = { STEP_1: [5, 6], STEP_2: [7, 7], STEP_3: [8, 8] };
   for (var i = 0; i < 3; i++) {
+    var rule = SIZE_RULE['STEP_' + (i + 1)];
     var dn = daily['STEP_' + (i + 1)];
     if (typeof dn !== 'number' || !isFinite(dn) || dn < 1 || dn > 30) return false;
+    if (dn < rule[0] || dn > rule[1]) return false;
   }
   if (Object.prototype.toString.call(iv) !== '[object Array]' || !iv.length) return false;
   for (var j = 0; j < iv.length; j++) {
@@ -778,6 +792,8 @@ function isValidBundle(b) {
       if (!set || !set.id || typeof set.id !== 'string') return false;
       if (typeof set.seq !== 'number') return false;
       if (Object.prototype.toString.call(set.words) !== '[object Array]' || !set.words.length) return false;
+      var setRule = SIZE_RULE[sd.id];
+      if (!setRule || set.words.length < setRule[0] || set.words.length > setRule[1]) return false;
       for (var w2 = 0; w2 < set.words.length; w2++) if (!wordIds[set.words[w2]]) return false;
       if (set.readingId) {
         var rd0 = b.readings[set.readingId];
