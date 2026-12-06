@@ -423,8 +423,34 @@ function stepLabel(step) {
   var d = stepData(step);
   return step + (d && d.label ? ' · ' + d.label : '');
 }
+function commaNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+/* 교육과정 전체 목표(800/1,200/1,000)와 지금 실제로 학습 가능한 양을 구분해 보여 준다. */
+function stepScopeText(step) {
+  var d = stepData(step);
+  if (!d) return '';
+  return '현재 ' + d.sets.length + '세트(' + d.readyWordCount + '어휘) 학습 가능 · 전체 ' + commaNum(d.total) + '어휘 확장 중';
+}
+function allStepScopeText() {
+  var parts = B.steps.map(function (d) {
+    return d.id.replace('_', ' ') + ' ' + d.sets.length + '세트(' + d.readyWordCount + '어휘)';
+  });
+  return '지금 학습 가능: ' + parts.join(' · ') + '. 단계 이름의 숫자(800·1,200·1,000)는 교육과정 전체 목표이고, 나머지 어휘는 순차 확장 중입니다.';
+}
 function wordById(id) { return B.words[id]; }
 function mainSense(w) { return (w && w.se && w.se.length) ? w.se[0] : null; }
+/* 다의어(등록된 뜻 2개 이상)는 시도할 때마다 se[0] → se[1] → se[0] … 순서로 번갈아 출제한다.
+   시도 횟수는 단어 상태(ws.tries)에 남으므로 학습·복습·연습이 이어져도 계속 번갈아 나온다. */
+function senseIndexFor(w, tries) {
+  var n = (w && w.se && w.se.length) ? w.se.length : 0;
+  if (n <= 1) return 0;
+  var t = Math.abs(parseInt(tries, 10) || 0);
+  return t % n;
+}
+function senseFor(w, id) {
+  if (!w || !w.se || !w.se.length) return null;
+  var ws = (id && S && S.wordStates) ? S.wordStates[id] : null;
+  return w.se[senseIndexFor(w, ws ? (ws.tries || 0) : 0)];
+}
 function stepPool(step) {
   if (poolCache[step]) return poolCache[step];
   var arr = [];
@@ -444,7 +470,7 @@ function stepPool(step) {
    ================================================================== */
 function wordState(id) {
   if (!S.wordStates[id]) {
-    S.wordStates[id] = { seen: 0, correct: 0, wrong: 0, streak: 0, due: '', last: '', lastType: '' };
+    S.wordStates[id] = { seen: 0, correct: 0, wrong: 0, streak: 0, due: '', last: '', lastType: '', tries: 0 };
   }
   return S.wordStates[id];
 }
@@ -1049,6 +1075,7 @@ function renderProfileNew() {
     };
   });
   add(card, el('div', 'hint', '나중에 언제든 바꿀 수 있고, 바꿔도 학습 기록은 그대로 남습니다.'));
+  add(card, el('div', 'hint', allStepScopeText()));
 
   var start = add(card, el('button', 'btn primary mt16', '시작하기'));
   start.onclick = function () {
@@ -1131,6 +1158,8 @@ function renderHome() {
     sb.onclick = startTodayStudy;
     if (!cnt.done) add(study, el('p', 'note mt8', '완료 = 퀴즈까지 마친 단어 수'));
   }
+  /* 단계 이름의 800/1,200/1,000은 전체 목표 — 지금 열려 있는 양을 따로 표시 */
+  add(w, el('div', 'note center mt12', stepScopeText(S.step)));
 
   /* 복습 */
   var due = dueWords(S.step);
@@ -1402,7 +1431,7 @@ function pickDistinct(pool, correctText, need, filterFn) {
 
 function buildQuestion(item) {
   var w = B.words[item.id];
-  var sn = mainSense(w);
+  var sn = senseFor(w, item.id);      // 다의어는 시도 횟수에 따라 뜻을 번갈아 쓴다
   var pool = stepPool(w.s);
   var type = item.type;
 
@@ -1417,19 +1446,22 @@ function buildQuestion(item) {
       prompt: w.h,
       sub: sn.i || '',
       options: shuffle([correct].concat(opts)),
-      answer: correct
+      answer: correct,
+      sense: sn
     };
   }
   if (type === 'k2e') {
-    var promptText = w.se.map(function (x) { return x.k; }).join(' / ');
+    /* 이번 차례의 뜻 하나만 묻는다(다의어는 다음 시도에 다른 뜻으로). 품사가 다르면 함께 보여 준다. */
+    var promptText = sn.k;
     var opts2 = pickDistinct(pool, w.h, 3, function (p) { return p.h; });
     return {
       kind: 'choice',
       title: '이 뜻에 맞는 영어 단어를 고르세요',
       prompt: promptText,
-      sub: '',
+      sub: w.se.length > 1 ? (sn.p || '') : '',
       options: shuffle([w.h].concat(opts2)),
-      answer: w.h
+      answer: w.h,
+      sense: sn
     };
   }
   if (type === 'spell') {
@@ -1439,7 +1471,8 @@ function buildQuestion(item) {
       prompt: sn.k,
       sub: String(w.h.length) + '글자 · ' + (sn.p || ''),
       answer: w.h,
-      hint: w.h.charAt(0) + new Array(Math.max(w.h.length, 1)).join('_')
+      hint: w.h.charAt(0) + new Array(Math.max(w.h.length, 1)).join('_'),
+      sense: sn
     };
   }
   /* example: 예문 속 빈칸 */
@@ -1456,7 +1489,8 @@ function buildQuestion(item) {
     sub: '',
     sentence: blanked,
     options: shuffle([w.h].concat(opts3)),
-    answer: w.h
+    answer: w.h,
+    sense: sn
   };
 }
 
@@ -1507,11 +1541,16 @@ function renderQuiz() {
     if (answered) return;
     answered = true;
     s.results[item.id] = correct ? 'correct' : 'wrong';
+    /* 다의어 번갈아 출제: 이번 시도를 세어 두면 다음에는 다른 뜻으로 물어본다. */
+    var wst = wordState(item.id);
+    wst.tries = (wst.tries || 0) + 1;
     /* 연습(practice)은 정식 간격 반복 일정을 바꾸지 않는다 */
     if (s.mode !== 'practice') scheduleWord(item.id, correct, item.type);
     if (s.mode === 'learn') {
       var t = ensureToday();
       t.quiz[item.id] = correct ? 'correct' : 'wrong';
+      saveState();
+    } else if (s.mode === 'practice') {
       saveState();
     }
     showFeedback(fb, correct, q, item, s);
@@ -1566,7 +1605,7 @@ function renderQuiz() {
 function showFeedback(container, correct, q, item, s) {
   clearNode(container);
   var w = B.words[item.id];
-  var sn = mainSense(w);
+  var sn = (q && q.sense) ? q.sense : senseFor(w, item.id);   // 이번에 물어본 뜻 그대로 보여 준다
   var box = add(container, el('div', 'feedback ' + (correct ? 'ok' : 'no')));
   add(box, el('div', null, correct ? '정답이에요!' : '다시 기억해 볼까요?'));
   add(box, el('div', 'ans', w.h + ' — ' + w.se.map(function (x) { return x.k; }).join(' / ')));
@@ -1842,7 +1881,7 @@ function renderRecords() {
     var bar = add(pc, el('i'));
     bar.style.width = Math.round((bs.done.length / Math.max(d.sets.length, 1)) * 100) + '%';
     var learnedStep = Object.keys(S.wordStates).filter(function (id) { return B.words[id] && B.words[id].s === st; }).length;
-    add(c, el('p', null, '이 단계에서 배운 단어 ' + learnedStep + '개 · 준비된 어휘 ' + d.readyWordCount + '개 (교육과정 전체 ' + d.total + '개)'));
+    add(c, el('p', null, '이 단계에서 배운 단어 ' + learnedStep + '개 · ' + stepScopeText(st)));
     if (S.step !== st) {
       var sw = add(c, el('button', 'linkbtn', '이 단계로 변경'));
       sw.onclick = function () { changeStep(st); };
@@ -1917,6 +1956,7 @@ function renderSettings() {
     b.onclick = function () { changeStep(sd.id); };
   });
   add(card, el('div', 'hint', '단계를 바꿔도 기존 학습·오답·복습 기록은 삭제되지 않습니다.'));
+  add(card, el('div', 'hint', allStepScopeText()));
 
   var gcard = add(wrap, el('div', 'card'));
   add(gcard, el('h2', null, '학년 (참고 정보)'));
@@ -2634,6 +2674,8 @@ window.VLAB = {  shuffle: shuffle,
     KEY_PROFILES: KEY_PROFILES, KEY_STATE: KEY_STATE
   },
   buildQuestion: buildQuestion,
+  senseIndexFor: senseIndexFor,
+  senseFor: senseFor,
   isValidBundle: isValidBundle,
   wordAltSource: wordAltSource,
   todayCount: todayCount,
@@ -2641,6 +2683,7 @@ window.VLAB = {  shuffle: shuffle,
   todaySet: todaySet,
   stepData: stepData,
   stepPool: stepPool,
+  bundle: function () { return B; },
   finalizeLearn: finalizeLearn,
   enterProfile: enterProfile
 };
