@@ -1351,7 +1351,7 @@ function renderStudy() {
 }
 
 function highlight(container, sentence, word) {
-  var re = new RegExp('(^|[^A-Za-z])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')([a-z]{0,3})(?![A-Za-z])', 'i');
+  var re = new RegExp('(^|[^A-Za-z])(' + wordAltSource(word) + ')([a-z]{0,3})?(?![A-Za-z])', 'i');
   var m = sentence.match(re);
   if (!m) { container.textContent = sentence; return; }
   var start = m.index + m[1].length;
@@ -1365,7 +1365,7 @@ function highlight(container, sentence, word) {
 function highlightWords(container, text, words) {
   var list = words.filter(function (w) { return w && w.length > 1; });
   if (!list.length) { container.textContent = text; return; }
-  var esc = list.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  var esc = list.map(function (w) { return wordAltSource(w); });
   var re = new RegExp('\\b(' + esc.join('|') + ')(s|es|ed|ing|d)?\\b', 'gi');
   var last = 0, m;
   while ((m = re.exec(text)) !== null) {
@@ -1460,9 +1460,18 @@ function buildQuestion(item) {
   };
 }
 
+/* 단어와 흔한 활용형(복수·과거·~ing, y→ies)을 함께 찾는 정규식 조각.
+   예) commodity → commodities, study → studied, hug → hugged */
+function wordAltSource(word) {
+  var esc = function (s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  var w = String(word || '');
+  if (/[^aeiou]y$/i.test(w) && w.length > 1) return esc(w.slice(0, -1)) + '(?:y|ies|ied)';
+  return esc(w);
+}
+
 function blankOut(sentence, word) {
   if (!sentence) return '';
-  var re = new RegExp('(^|[^A-Za-z])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')([a-z]{0,3})(?![A-Za-z])', 'i');
+  var re = new RegExp('(^|[^A-Za-z])(' + wordAltSource(word) + ')([a-z]{0,3})?(?![A-Za-z])', 'i');
   if (!re.test(sentence)) return '';
   return sentence.replace(re, function (all, pre, base, suffix) {
     return pre + '____' + (suffix || '');
@@ -2626,6 +2635,7 @@ window.VLAB = {  shuffle: shuffle,
   },
   buildQuestion: buildQuestion,
   isValidBundle: isValidBundle,
+  wordAltSource: wordAltSource,
   todayCount: todayCount,
   ensureToday: ensureToday,
   todaySet: todaySet,
