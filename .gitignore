@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+bundle_fixture.json
+test_static.py
+test_page.html
+test_report.json
+backup_test.json
+build_static.py
+probe_page.py
+probe_cors.py
+screenshots/
+*.png

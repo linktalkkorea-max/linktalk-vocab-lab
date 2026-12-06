@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f9d70">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>LinkTalk Vocabulary Lab</title>
+<style>
+:root{
+  --green:#0f9d70; --green-dark:#0a7a56; --green-soft:#e6f6f0;
+  --orange:#f7931e; --orange-soft:#fff3e2;
+  --ink:#1c2b33; --muted:#6d7f8b; --line:#e5edf0; --bg:#f3f8f6;
+  --red:#e5534b; --red-soft:#fdeceb;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+#screen{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.wrap{padding:0 18px 24px}
+.topbar{
+  position:sticky;top:0;z-index:20;background:rgba(243,248,246,.94);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:10px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 10px;
+}
+.topbar .grow{flex:1;min-width:0}
+.topbar h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.iconbtn{
+  border:0;background:#fff;width:40px;height:40px;border-radius:12px;font-size:18px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 1px 3px rgba(15,60,45,.10);color:var(--ink);flex:none;
+}
+.iconbtn:active{transform:scale(.96)}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;letter-spacing:-.5px;flex:none}
+.card{
+  background:#fff;border-radius:var(--radius);padding:18px;margin:12px 0;
+  box-shadow:0 2px 10px rgba(15,60,45,.06);border:1px solid rgba(229,237,240,.9);
+}
+.card.tap{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.card.tap:active{transform:scale(.99)}
+.card h2{font-size:16px;margin:0;font-weight:800;letter-spacing:-.2px}
+.card p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--green-soft);color:var(--green-dark);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.chip.orange{background:var(--orange-soft);color:#9a5a05}
+.chip.gray{background:#eef2f4;color:#65757f}
+.chip.red{background:var(--red-soft);color:#a5342e}
+.badge{
+  min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--orange);color:#fff;
+  font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center
+}
+.btn{
+  appearance:none;border:0;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:800;
+  font-family:inherit;cursor:pointer;width:100%;letter-spacing:-.2px;transition:transform .1s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(15,157,112,.28)}
+.btn.orange{background:var(--orange);color:#fff;box-shadow:0 4px 14px rgba(247,147,30,.26)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.soft{background:var(--green-soft);color:var(--green-dark)}
+.btn.small{padding:10px 14px;font-size:14px;border-radius:12px;width:auto}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btnrow{display:flex;gap:10px}
+.linkbtn{background:none;border:0;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:700;padding:8px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.progress{height:8px;background:#e9f0ed;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .25s ease}
+.progress.orange i{background:var(--orange)}
+.label{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:18px 0 8px}
+.input,select.input{
+  width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;
+  font-family:inherit;background:#fff;color:var(--ink);appearance:none;
+}
+.input:focus{outline:2px solid rgba(15,157,112,.35);border-color:var(--green)}
+select.input{background-image:linear-gradient(45deg,transparent 50%,#8a9aa4 50%),linear-gradient(135deg,#8a9aa4 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+.seg{display:flex;background:#eef3f1;border-radius:14px;padding:4px;gap:4px}
+.seg button{
+  flex:1;border:0;background:transparent;border-radius:11px;padding:11px 6px;font-family:inherit;
+  font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;line-height:1.25
+}
+.seg button.on{background:#fff;color:var(--green-dark);box-shadow:0 1px 4px rgba(15,60,45,.12)}
+.seg button small{display:block;font-size:10.5px;font-weight:700;color:#93a3ac;margin-top:2px}
+.seg button.on small{color:var(--green)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .grow{flex:1;min-width:0}
+.list .name{font-weight:800;font-size:15.5px}
+.list .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.avatar{width:42px;height:42px;border-radius:14px;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex:none}
+.bigword{font-size:42px;font-weight:900;letter-spacing:-1.2px;line-height:1.15;word-break:break-word}
+.ipa{color:var(--muted);font-size:16px;margin-top:4px;font-weight:600}
+.sense{border-top:1px dashed var(--line);margin-top:14px;padding-top:14px}
+.sense:first-of-type{border-top:0;margin-top:8px;padding-top:0}
+.sense .pos{font-size:11.5px;font-weight:900;color:var(--green-dark);background:var(--green-soft);padding:3px 8px;border-radius:7px;display:inline-block}
+.sense .ko{font-size:20px;font-weight:900;margin-top:8px;letter-spacing:-.3px}
+.sense .def{font-size:13.5px;color:var(--muted);margin-top:3px}
+.sense .ex{font-size:15.5px;margin-top:10px;line-height:1.55}
+.sense .ex b{color:var(--green-dark);background:var(--green-soft);border-radius:4px;padding:0 2px}
+.sense .exko{font-size:13px;color:var(--muted);margin-top:3px}
+.audio{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.srcnote{font-size:11.5px;color:var(--muted);width:100%}
+.option{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;
+  border:1.5px solid var(--line);border-radius:14px;padding:15px 14px;font-size:16px;font-family:inherit;
+  font-weight:600;color:var(--ink);cursor:pointer;margin-bottom:9px;line-height:1.4
+}
+.option:active{transform:scale(.995)}
+.option.correct{border-color:var(--green);background:var(--green-soft);color:var(--green-dark);font-weight:800}
+.option.wrong{border-color:var(--red);background:var(--red-soft);color:#a5342e;font-weight:800}
+.option:disabled{cursor:default}
+.qbox{font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1.45;margin:4px 0 16px;word-break:keep-all}
+.qsub{font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.blankbox{font-size:17px;line-height:1.7;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.blankbox .blank{color:var(--orange);font-weight:900;letter-spacing:1px}
+.feedback{border-radius:16px;padding:14px;margin-top:12px;font-size:14px}
+.feedback.ok{background:var(--green-soft);color:#0a6045}
+.feedback.no{background:var(--red-soft);color:#8f2b26}
+.feedback .ans{font-weight:900;font-size:15px;margin-top:4px}
+.passage{font-size:16.5px;line-height:1.85;margin:10px 0 0;word-break:normal;overflow-wrap:break-word}
+.passage + .passage{margin-top:10px}
+.passage b{color:var(--green-dark);background:var(--green-soft);border-radius:4px;padding:0 2px;font-weight:800}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#20343d;color:#fff;padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:all .22s ease;z-index:80;max-width:calc(100vw - 40px);text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.18)
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(16,32,38,.45);display:flex;align-items:flex-end;justify-content:center;z-index:90}
+.modal[hidden]{display:none}
+.modal .sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:600px;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{margin:0 0 14px;color:#55656f;font-size:14px;line-height:1.55}
+.center{text-align:center}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:14px}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid #d8e6e0;border-top-color:var(--green);animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#cfdfd8}
+.dots i.on{background:var(--green)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:last-child{font-weight:800}
+.note{font-size:12.5px;color:var(--muted);line-height:1.6}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.hint{font-size:12px;color:#8b9aa3;margin-top:6px}
+.stamp{font-size:11.5px;color:#93a3ac;text-align:center;margin:22px 0 6px}
+.mic{background:var(--orange-soft);color:#9a5a05}
+.mic.on{background:var(--orange);color:#fff}
+textarea.input{min-height:120px;resize:vertical;font-size:13px;line-height:1.5}
+@media (min-width:720px){
+  body{font-size:17px}
+  #screen{max-width:680px}
+  .bigword{font-size:50px}
+  .card{padding:22px}
+}
+</style>
+<style>
+.notice{background:#fff8ec;border:1px solid #f3dfb8;border-radius:14px;padding:13px 40px 13px 14px;margin:12px 0;position:relative}
+.notice .nt{font-size:13.5px;line-height:1.55;color:#7a5312;font-weight:600}
+.notice .nx{position:absolute;top:8px;right:8px;border:0;background:transparent;color:#b08a4a;font-size:16px;line-height:1;padding:6px;cursor:pointer}
+.notice .nx:active{transform:scale(.94)}
+</style>
+<script>
+/* ── 정적 호스팅(GitHub Pages) 설정 ────────────────────────────────
+   학습 콘텐츠는 Apps Script의 JSON API에서 받아 옵니다.
+   HTML 화면은 이 페이지 하나이며 iframe을 쓰지 않습니다. */
+window.__VLAB_STATIC__ = true;
+window.__VLAB_API_URL__ = 'https://script.google.com/macros/s/AKfycbyED3VeyMuJ5MSu8_rqg0biDmfYBK1bFDTPerO4a6uoXmXU6SpoFhbk1xqDanoakYpt0A/exec';
+</script>
+</head>
+<body>
+<div id="screen"></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ==================================================================
+   1. 공통 유틸
+   ================================================================== */
+function $(id) { return document.getElementById(id); }
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function add(parent, child) { if (child) parent.appendChild(child); return child; }
+function clearNode(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+function manilaToday(ts) {
+  var d = new Date((ts == null ? Date.now() : ts) + 8 * 3600 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+function addDays(dateStr, days) {
+  var d = new Date(String(dateStr) + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function diffDays(a, b) {
+  var da = new Date(String(a) + 'T00:00:00Z').getTime();
+  var db = new Date(String(b) + 'T00:00:00Z').getTime();
+  return Math.round((db - da) / 86400000);
+}
+var WD = ['일', '월', '화', '수', '목', '금', '토'];
+function prettyDate(dateStr) {
+  if (!dateStr) return '';
+  var d = new Date(String(dateStr) + 'T00:00:00Z');
+  return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + WD[d.getUTCDay()] + ')';
+}
+function relDay(dateStr) {
+  var d = diffDays(manilaToday(), dateStr);
+  if (d === 0) return '오늘';
+  if (d === 1) return '내일';
+  if (d === -1) return '어제';
+  if (d > 1) return d + '일 뒤';
+  return Math.abs(d) + '일 전';
+}
+
+/* Fisher-Yates 균등 셔플 (Math.random()-0.5 방식 금지) */
+function shuffle(arr, rand) {
+  var a = arr.slice();
+  var r = rand || Math.random;
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(r() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function norm(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z' \-]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/* ==================================================================
+   2. 저장소 (localStorage) — 모든 접근 try/catch
+   ================================================================== */
+var KEY_PROFILES = 'lt_vocab_profiles';
+var KEY_STATE = 'lt_vocab_state:';
+var KEY_PRE_RESTORE = 'lt_vocab_pre_restore';
+var storageAvailable = (function () {
+  try {
+    window.localStorage.setItem('lt_vocab_test', '1');
+    window.localStorage.removeItem('lt_vocab_test');
+    return true;
+  } catch (e) { return false; }
+})();
+var corruptFound = false;
+
+function storageGet(k) {
+  try { return window.localStorage.getItem(k); } catch (e) { return null; }
+}
+function storageSet(k, v) {
+  try { window.localStorage.setItem(k, v); return true; }
+  catch (e) { toast('기록을 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); return false; }
+}
+function storageRemove(k) {
+  try { window.localStorage.removeItem(k); } catch (e) {}
+}
+function readJSON(k, fallback) {
+  var raw = storageGet(k);
+  if (raw == null || raw === '') return fallback;
+  try {
+    var v = JSON.parse(raw);
+    if (v === null || typeof v !== 'object') throw new Error('bad');
+    return v;
+  } catch (e) {
+    corruptFound = true;
+    try { window.localStorage.setItem(k + '_corrupt_' + Date.now(), raw); } catch (e2) {}
+    return fallback;
+  }
+}
+
+/* ==================================================================
+   3. 상태
+   ================================================================== */
+var B = null;               // 콘텐츠 번들
+var PROFILES = [];          // [{id, alias, grade, step, createdAt}]
+var P = null;               // 현재 프로필
+var S = null;               // 현재 프로필 상태
+var UI = { screen: 'boot', session: null, error: '' };
+var poolCache = {};
+var STEPS = ['STEP_1', 'STEP_2', 'STEP_3'];
+var GRADE_OPTIONS = ['선택 안 함', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
+
+function uid() {
+  return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function normalizeProfile(p) {
+  if (!p || typeof p !== 'object') return null;
+  if (!p.id) return null;
+  return {
+    id: String(p.id),
+    alias: String(p.alias || '우리 아이'),
+    grade: GRADE_OPTIONS.indexOf(String(p.grade)) >= 0 ? String(p.grade) : '선택 안 함',
+    step: STEPS.indexOf(String(p.step)) >= 0 ? String(p.step) : 'STEP_1',
+    createdAt: String(p.createdAt || manilaToday())
+  };
+}
+
+function loadProfiles() {
+  var raw = readJSON(KEY_PROFILES, []);
+  var arr = Object.prototype.toString.call(raw) === '[object Array]' ? raw : [];
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var p = normalizeProfile(arr[i]);
+    if (p && !out.some(function (x) { return x.id === p.id; })) out.push(p);
+  }
+  return out;
+}
+function saveProfiles() {
+  storageSet(KEY_PROFILES, JSON.stringify(PROFILES));
+}
+
+function defaultState(step) {
+  return {
+    v: 1,
+    step: STEPS.indexOf(step) >= 0 ? step : 'STEP_1',
+    createdAt: manilaToday(),
+    wordStates: {},
+    byStep: {
+      STEP_1: { next: 0, done: [] },
+      STEP_2: { next: 0, done: [] },
+      STEP_3: { next: 0, done: [] }
+    },
+    today: null,
+    history: [],
+    phrasalDone: {},
+    lastActive: manilaToday()
+  };
+}
+function normalizeState(raw) {
+  var s = defaultState(raw && raw.step);
+  if (!raw || typeof raw !== 'object') return s;
+  s.step = STEPS.indexOf(String(raw.step)) >= 0 ? String(raw.step) : s.step;
+  s.wordStates = (raw.wordStates && typeof raw.wordStates === 'object') ? raw.wordStates : {};
+  if (raw.byStep && typeof raw.byStep === 'object') {
+    STEPS.forEach(function (st) {
+      var b = raw.byStep[st];
+      if (b && typeof b === 'object') {
+        s.byStep[st].next = Number(b.next) >= 0 ? Number(b.next) : 0;
+        s.byStep[st].done = Object.prototype.toString.call(b.done) === '[object Array]' ? b.done.map(String) : [];
+      }
+    });
+  }
+  s.today = (raw.today && typeof raw.today === 'object') ? raw.today : null;
+  s.history = Object.prototype.toString.call(raw.history) === '[object Array]' ? raw.history : [];
+  s.phrasalDone = (raw.phrasalDone && typeof raw.phrasalDone === 'object') ? raw.phrasalDone : {};
+  s.lastActive = String(raw.lastActive || manilaToday());
+  return s;
+}
+function loadState(id) {
+  var raw = readJSON(KEY_STATE + id, null);
+  return raw ? normalizeState(raw) : defaultState(P ? P.step : 'STEP_1');
+}
+function saveState() {
+  if (!P || !S) return;
+  storageSet(KEY_STATE + P.id, JSON.stringify(S));
+}
+
+/* ==================================================================
+   4. 콘텐츠 접근
+   ================================================================== */
+function stepData(step) {
+  for (var i = 0; i < B.steps.length; i++) if (B.steps[i].id === step) return B.steps[i];
+  return B.steps[0];
+}
+function stepLabel(step) {
+  var d = stepData(step);
+  return step + (d && d.label ? ' · ' + d.label : '');
+}
+function wordById(id) { return B.words[id]; }
+function mainSense(w) { return (w && w.se && w.se.length) ? w.se[0] : null; }
+function stepPool(step) {
+  if (poolCache[step]) return poolCache[step];
+  var arr = [];
+  Object.keys(B.words).forEach(function (id) {
+    var w = B.words[id];
+    if (w.s !== step) return;                       // 타 단계 단어 혼입 금지
+    var s = mainSense(w);
+    if (!s) return;
+    arr.push({ id: id, h: w.h, meaning: s.k, pos: s.p });
+  });
+  poolCache[step] = arr;
+  return arr;
+}
+
+/* ==================================================================
+   5. 학습 상태 / 간격 반복
+   ================================================================== */
+function wordState(id) {
+  if (!S.wordStates[id]) {
+    S.wordStates[id] = { seen: 0, correct: 0, wrong: 0, streak: 0, due: '', last: '', lastType: '' };
+  }
+  return S.wordStates[id];
+}
+
+/**
+ * 결과를 기록하고 다음 복습일을 계산한다.
+ * 오답 → 다음 날 / 정답 → 연속 정답 1·3·7·14·30일
+ */
+function scheduleWord(id, correct, quizType, dateStr) {
+  var ws = wordState(id);
+  var today = dateStr || manilaToday();
+  var iv = (B && B.config && B.config.intervals && B.config.intervals.length) ? B.config.intervals : [1, 3, 7, 14, 30];
+  ws.seen = (ws.seen || 0) + 1;
+  ws.last = today;
+  if (quizType) ws.lastType = quizType;
+  if (correct) {
+    ws.correct = (ws.correct || 0) + 1;
+    ws.streak = (ws.streak || 0) + 1;
+    var idx = Math.min(ws.streak - 1, iv.length - 1);
+    ws.due = addDays(today, iv[idx]);
+  } else {
+    ws.wrong = (ws.wrong || 0) + 1;
+    ws.streak = 0;
+    ws.due = addDays(today, 1);
+  }
+  saveState();
+  return ws;
+}
+function nextInterval(prevStreak) {
+  var iv = (B && B.config && B.config.intervals && B.config.intervals.length) ? B.config.intervals : [1, 3, 7, 14, 30];
+  return iv[Math.min(Math.max(prevStreak, 0), iv.length - 1)];
+}
+
+function byStepOf(step) {
+  if (!S.byStep[step]) S.byStep[step] = { next: 0, done: [] };
+  return S.byStep[step];
+}
+
+function ensureToday() {
+  var today = manilaToday();
+  if (S.today && S.today.date === today && S.today.step === S.step) return S.today;
+  var sets = stepData(S.step).sets;
+  var bs = byStepOf(S.step);
+  var set = (bs.next < sets.length) ? sets[bs.next] : null;
+  S.today = {
+    date: today, step: S.step, setId: set ? set.id : '',
+    quiz: {}, readingDone: false, done: false
+  };
+  saveState();
+  return S.today;
+}
+function todaySet() {
+  var t = ensureToday();
+  if (!t.setId) return null;
+  var sets = stepData(t.step).sets;
+  for (var i = 0; i < sets.length; i++) if (sets[i].id === t.setId) return sets[i];
+  return null;
+}
+function todayCount() {
+  var t = ensureToday();
+  var set = todaySet();
+  var total = set ? set.words.length : 0;
+  var answered = 0, correct = 0;
+  Object.keys(t.quiz || {}).forEach(function (k) {
+    answered++;
+    if (t.quiz[k] === 'correct') correct++;
+  });
+  return { total: total, answered: answered, correct: correct, readingDone: !!t.readingDone, done: !!t.done };
+}
+
+function dueWords(step, dateStr) {
+  var today = dateStr || manilaToday();
+  var out = [];
+  Object.keys(S.wordStates).forEach(function (id) {
+    var st = S.wordStates[id];
+    var w = B.words[id];
+    if (!w || !st || !st.due) return;
+    if (w.s !== step) return;                       // 단계 필터 엄격 적용
+    if (st.due <= today) out.push(id);
+  });
+  out.sort(function (a, b) {
+    var da = S.wordStates[a].due, db = S.wordStates[b].due;
+    if (da !== db) return da < db ? -1 : 1;
+    return a < b ? -1 : 1;
+  });
+  return out;
+}
+function dueCountOtherSteps(step) {
+  var today = manilaToday(), n = 0;
+  Object.keys(S.wordStates).forEach(function (id) {
+    var st = S.wordStates[id], w = B.words[id];
+    if (w && st && st.due && w.s !== step && st.due <= today) n++;
+  });
+  return n;
+}
+function nextDueDate(step) {
+  var best = '';
+  Object.keys(S.wordStates).forEach(function (id) {
+    var st = S.wordStates[id], w = B.words[id];
+    if (!w || !st || !st.due || w.s !== step) return;
+    if (!best || st.due < best) best = st.due;
+  });
+  return best;
+}
+
+function pushHistory(entry) {
+  entry.ts = Date.now();
+  entry.date = manilaToday();
+  if (!S.history) S.history = [];
+  S.history.unshift(entry);
+  if (S.history.length > 80) S.history = S.history.slice(0, 80);
+}
+
+/* ==================================================================
+   6. 화면 전환 / 공통 UI
+   ================================================================== */
+function go(screen) {
+  UI.screen = screen;
+  render();
+  window.scrollTo(0, 0);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+function closeModal() {
+  var m = $('modal');
+  m.hidden = true;
+  clearNode($('sheet'));
+}
+function openSheet(build) {
+  var m = $('modal'), sheet = $('sheet');
+  clearNode(sheet);
+  build(sheet);
+  m.hidden = false;
+}
+function confirmSheet(title, body, okLabel, onOk, danger) {
+  openSheet(function (sheet) {
+    add(sheet, el('h3', null, title));
+    var p = add(sheet, el('p', null, body));
+    p.style.whiteSpace = 'pre-line';
+    var row = add(sheet, el('div', 'btnrow mt8'));
+    var cancel = add(row, el('button', 'btn ghost', '취소'));
+    cancel.onclick = closeModal;
+    var ok = add(row, el('button', 'btn ' + (danger ? 'orange' : 'primary'), okLabel));
+    ok.onclick = function () { closeModal(); onOk(); };
+  });
+}
+
+function topbar(title, sub, backScreen, rightNodes) {
+  var bar = el('div', 'topbar');
+  if (backScreen) {
+    var b = el('button', 'iconbtn', '‹');
+    b.setAttribute('aria-label', '뒤로');
+    b.onclick = function () { go(backScreen); };
+    add(bar, b);
+  }
+  var g = add(bar, el('div', 'grow'));
+  add(g, el('h1', null, title));
+  if (sub) add(g, el('div', 'sub', sub));
+  if (rightNodes) rightNodes.forEach(function (n) { add(bar, n); });
+  return bar;
+}
+
+function renderTop(screen) {
+  var sc = $('screen');
+  clearNode(sc);
+  return sc;
+}
+
+/* ==================================================================
+   7. 부트스트랩
+   ================================================================== */
+var API_URL = window.__VLAB_API_URL__ || '';
+var KEY_BUNDLE_CACHE = 'lt_vocab_bundle_cache';
+var KAKAO_INAPP = /KAKAOTALK/i.test(navigator.userAgent || '');
+var KEY_KAKAO_NOTICE = 'lt_vocab_kakao_notice';
+var BUNDLE_SOURCE = '';          // 'live' | 'cache'
+
+function isValidBundle(b) { return !!(b && b.steps && b.words && b.config); }
+
+/* 마지막으로 받아 둔 콘텐츠 — 오프라인이거나 서버가 잠시 막힐 때 쓴다. */
+function readBundleCache() {
+  var raw = storageGet(KEY_BUNDLE_CACHE);
+  if (!raw) return null;
+  try {
+    var obj = JSON.parse(raw);
+    if (obj && isValidBundle(obj.bundle)) return obj;
+  } catch (e) { /* 손상된 캐시는 무시하고 새로 받는다 */ }
+  return null;
+}
+function saveBundleCache(bundle) {
+  try {
+    window.localStorage.setItem(KEY_BUNDLE_CACHE, JSON.stringify({ savedAt: Date.now(), bundle: bundle }));
+  } catch (e) { /* 저장 공간 부족/차단 → 캐시 없이 계속 진행 */ }
+}
+
+/* 1) fetch — 응답에 CORS 허용 헤더가 있으면 이 경로로 바로 받는다. */
+function loadByFetch(timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    if (!window.fetch) { reject(new Error('fetch 미지원')); return; }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+      reject(new Error('timeout'));
+    }, timeoutMs);
+    var url = API_URL + (API_URL.indexOf('?') < 0 ? '?' : '&') + 'api=bundle&_=' + Date.now();
+    fetch(url, {
+      method: 'GET', mode: 'cors', cache: 'no-store', redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (text) {
+      var data = JSON.parse(text);
+      if (!isValidBundle(data)) throw new Error('형식 오류');
+      resolve(data);
+    }).catch(function (err) {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+/* 2) JSONP — Apps Script 웹앱 응답에는 CORS 헤더가 붙지 않아 다른 출처의 fetch가
+      브라우저에서 막힌다. script 태그는 출처 제약을 받지 않으므로 같은 JSON을
+      ?api=bundle&callback=... 로 받아 온다. */
+var jsonpSeq = 0;
+function loadByJsonp(timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    var name = 'vlabBundle' + (++jsonpSeq) + '_' + Date.now().toString(36);
+    var script = document.createElement('script');
+    var settled = false;
+    var timer = setTimeout(function () { finish(new Error('timeout')); }, timeoutMs);
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    function finish(err, data) {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (err) reject(err); else resolve(data);
+    }
+    window[name] = function (data) {
+      if (!isValidBundle(data)) { finish(new Error('형식 오류')); return; }
+      finish(null, data);
+    };
+    script.onerror = function () { finish(new Error('script 오류')); };
+    script.src = API_URL + (API_URL.indexOf('?') < 0 ? '?' : '&') +
+      'api=bundle&callback=' + name + '&_=' + Date.now();
+    document.head.appendChild(script);
+  });
+}
+
+function loadBundle() {
+  return loadByFetch(12000).catch(function () { return loadByJsonp(20000); });
+}
+
+function boot() {
+  render();
+  if (window.__VLAB_BUNDLE__) {          // 테스트용 주입 번들
+    B = window.__VLAB_BUNDLE__;
+    finishedLoad();
+    return;
+  }
+  if (!API_URL) {
+    UI.error = '콘텐츠 주소가 설정되어 있지 않습니다. 페이지를 새로 열어 주세요.';
+    UI.screen = 'error';
+    render();
+    return;
+  }
+  var done = false;
+  var timer = setTimeout(function () {
+    if (done) return;
+    done = true;
+    useCachedOrError('콘텐츠를 불러오는 데 시간이 오래 걸립니다.');
+  }, 30000);
+
+  loadBundle().then(function (bundle) {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    B = bundle;
+    BUNDLE_SOURCE = 'live';
+    saveBundleCache(bundle);
+    finishedLoad();
+  }).catch(function () {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    useCachedOrError('콘텐츠를 불러오지 못했습니다.');
+  });
+}
+
+function useCachedOrError(msg) {
+  var cached = readBundleCache();
+  if (cached) {
+    B = cached.bundle;
+    BUNDLE_SOURCE = 'cache';
+    finishedLoad();
+    toast('저장해 둔 학습 내용으로 열었어요. 연결되면 새 내용을 다시 받아 옵니다.');
+    return;
+  }
+  UI.error = msg + ' 네트워크를 확인하고 다시 시도해 주세요.';
+  UI.screen = 'error';
+  render();
+}
+
+/* 설정 → 콘텐츠 새로 받기 */
+function refreshContent() {
+  confirmSheet('콘텐츠 새로 받기', '서버에서 최신 학습 내용을 다시 받아 옵니다.\n학습 기록(단어·복습 날짜)은 그대로 남아 있습니다.', '새로 받기', function () {
+    try { window.localStorage.removeItem(KEY_BUNDLE_CACHE); } catch (e) {}
+    UI.screen = 'boot';
+    render();
+    boot();
+  });
+}
+
+function kakaoNoticeHidden() {
+  try { return window.sessionStorage.getItem(KEY_KAKAO_NOTICE) === '1'; } catch (e) { return false; }
+}
+function hideKakaoNotice() {
+  try { window.sessionStorage.setItem(KEY_KAKAO_NOTICE, '1'); } catch (e) {}
+}
+
+function finishedLoad() {
+  PROFILES = loadProfiles();
+  if (corruptFound) {
+    toast('저장된 기록 일부가 손상되어 읽지 못했어요. 새 기록으로 이어갑니다.');
+    corruptFound = false;
+  }
+  if (!PROFILES.length) { UI.screen = 'profileNew'; render(); return; }
+  var last = storageGet('lt_vocab_last_profile');
+  var target = null;
+  for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i].id === last) target = PROFILES[i];
+  if (!target) target = PROFILES[0];
+  enterProfile(target.id);
+}
+
+function enterProfile(id) {
+  var p = null;
+  for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i].id === id) p = PROFILES[i];
+  if (!p) { UI.screen = 'profiles'; render(); return; }
+  P = p;
+  S = loadState(p.id);
+  S.step = p.step;               // 프로필의 단계가 기준
+  S.lastActive = manilaToday();
+  saveState();
+  storageSet('lt_vocab_last_profile', p.id);
+  UI.session = null;
+  go('home');
+}
+
+/* ==================================================================
+   8. 화면: 로딩 / 오류 / 프로필
+   ================================================================== */
+function render() {
+  var fn = {
+    boot: renderBoot, error: renderError, profiles: renderProfiles, profileNew: renderProfileNew,
+    home: renderHome, study: renderStudy, quiz: renderQuiz, reading: renderReading, summary: renderSummary,
+    reviewIntro: renderReviewIntro, records: renderRecords, settings: renderSettings,
+    phrasal: renderPhrasal, backup: renderBackup
+  }[UI.screen] || renderBoot;
+  fn();
+}
+
+function renderBoot() {
+  var sc = renderTop();
+  var w = add(sc, el('div', 'wrap'));
+  var box = add(w, el('div', 'card center mt20'));
+  box.style.marginTop = '40vh';
+  add(box, el('div', 'spinner'));
+  add(box, el('p', null, '링크톡 보캐빌러리 랩을 준비하고 있어요…'));
+}
+
+function renderError() {
+  var sc = renderTop();
+  var w = add(sc, el('div', 'wrap'));
+  add(w, topbar('안내', '', '', []));
+  var card = add(w, el('div', 'card'));
+  add(card, el('h2', null, '앱을 열지 못했어요'));
+  var p = add(card, el('p', null, UI.error || '잠시 후 다시 시도해 주세요.'));
+  p.style.whiteSpace = 'pre-line';
+  var btn = add(card, el('button', 'btn primary mt16', '다시 시도'));
+  btn.onclick = function () { UI.screen = 'boot'; render(); boot(); };
+}
+
+function renderProfiles() {
+  var sc = renderTop();
+  var w = add(sc, el('div', 'wrap'));
+  var back = (P && S) ? 'home' : '';
+  add(w, topbar('프로필 전환', '한 기기에서 여러 아이가 함께 써요', back, []));
+
+  var card = add(w, el('div', 'card'));
+  add(card, el('h2', null, '학습 중인 프로필'));
+  add(card, el('p', null, '이름을 누르면 바로 들어갑니다.'));
+  var ul = add(card, el('ul', 'list mt8'));
+  PROFILES.forEach(function (p) {
+    var li = add(ul, el('li'));
+    var av = add(li, el('div', 'avatar', (p.alias || '?').slice(0, 1)));
+    var g = add(li, el('div', 'grow'));
+    add(g, el('div', 'name', p.alias));                        // textContent (XSS 방지)
+    add(g, el('div', 'meta', p.step.replace('_', ' ') + ' · ' + p.grade));
+    var btn = add(li, el('button', 'btn soft small', (P && P.id === p.id) ? '사용 중' : '들어가기'));
+    btn.onclick = function () { enterProfile(p.id); };
+  });
+  if (!PROFILES.length) add(card, el('div', 'empty', '아직 만든 프로필이 없어요.'));
+
+  var newCard = add(w, el('div', 'card'));
+  newCard.style.background = '#fbfefc';
+  newCard.style.border = '1.5px dashed #bfe0d3';
+  add(newCard, el('h2', null, '새 프로필 만들기'));
+  add(newCard, el('p', null, '형제·자매가 같은 기기를 써도 기록은 따로 저장됩니다.'));
+  var nb = add(newCard, el('button', 'btn ghost mt12', '＋ 새 프로필 만들기'));
+  nb.onclick = function () { UI.newReturn = (P && S) ? 'home' : ''; go('profileNew'); };
+}
+
+function renderProfileNew() {
+  var sc = renderTop();
+  var w = add(sc, el('div', 'wrap'));
+  var back = (P && S) ? 'profiles' : '';
+  add(w, topbar('새 프로필', '이름은 별칭으로만 저장돼요 (실명·전화번호 없음)', back, []));
+
+  var card = add(w, el('div', 'card'));
+  add(card, el('h2', null, '누가 공부하나요?'));
+  var lbl1 = add(card, el('div', 'label', '별칭 (선택)'));
+  var alias = add(card, el('input', 'input'));
+  alias.type = 'text';
+  alias.maxLength = 12;
+  alias.placeholder = '예: 지후, 첫째';
+  add(card, el('div', 'hint', '비워 두면 "우리 아이"로 저장됩니다.'));
+
+  add(card, el('div', 'label', '학년 (참고 정보)'));
+  var grade = add(card, el('select', 'input'));
+  GRADE_OPTIONS.forEach(function (g) {
+    var o = add(grade, el('option', null, g));
+    o.value = g;
+  });
+  add(card, el('div', 'hint', '학년과 학습 단계는 따로 관리됩니다.'));
+
+  add(card, el('div', 'label', '학습 단계'));
+  var step = 'STEP_1';
+  var seg = add(card, el('div', 'seg'));
+  B.steps.forEach(function (sd) {
+    var b = add(seg, el('button', sd.id === step ? 'on' : '', sd.id.replace('_', ' ')));
+    var small = add(b, el('small', null, sd.label));
+    b.onclick = function () {
+      step = sd.id;
+      Array.prototype.forEach.call(seg.children, function (c) { c.className = ''; });
+      b.className = 'on';
+    };
+  });
+  add(card, el('div', 'hint', '나중에 언제든 바꿀 수 있고, 바꿔도 학습 기록은 그대로 남습니다.'));
+
+  var start = add(card, el('button', 'btn primary mt16', '시작하기'));
+  start.onclick = function () {
+    var name = String(alias.value || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    var p = {
+      id: uid(),
+      alias: name || '우리 아이',
+      grade: grade.value,
+      step: step,
+      createdAt: manilaToday()
+    };
+    PROFILES.push(p);
+    saveProfiles();
+    S = defaultState(p.step);
+    storageSet(KEY_STATE + p.id, JSON.stringify(S));
+    enterProfile(p.id);
+    toast('프로필을 만들었어요. 오늘 학습을 시작해 보세요!');
+  };
+
+  if (PROFILES.length) {
+    var note = add(w, el('p', 'note center', '이미 프로필이 있다면 위 ‹ 버튼으로 돌아가 전환할 수 있어요.'));
+    note.style.marginTop = '4px';
+  }
+}
+
+/* ==================================================================
+   9. 화면: 홈
+   ================================================================== */
+function renderHome() {
+  var sc = renderTop();
+  var w = add(sc, el('div', 'wrap'));
+
+  var right = [];
+  var gear = el('button', 'iconbtn', '⚙');
+  gear.setAttribute('aria-label', '설정');
+  gear.onclick = function () { go('settings'); };
+  var swap = el('button', 'iconbtn', '⇄');
+  swap.setAttribute('aria-label', '프로필 전환');
+  swap.onclick = function () { go('profiles'); };
+  right.push(swap, gear);
+  add(w, topbar(P.alias, P.step.replace('_', ' ') + ' · ' + (P.grade === '선택 안 함' ? '학년 미지정' : P.grade), '', right));
+
+  /* 카톡 인앱 브라우저 안내 (세션에 한 번, 닫을 수 있음) */
+  if (KAKAO_INAPP && !kakaoNoticeHidden()) {
+    var kn = add(w, el('div', 'notice'));
+    add(kn, el('div', 'nt', '카톡 안에서는 마이크가 제한될 수 있어요. 발음 확인을 쓰시려면 오른쪽 아래 ⋯ → 다른 브라우저(크롬/사파리)로 열기를 눌러 주세요'));
+    var nx = add(kn, el('button', 'nx', '×'));
+    nx.setAttribute('aria-label', '안내 닫기');
+    nx.onclick = function () { hideKakaoNotice(); kn.parentNode.removeChild(kn); };
+  }
+
+  /* 오늘의 학습 */
+  var t = ensureToday();
+  var set = todaySet();
+  var cnt = todayCount();
+  var study = add(w, el('div', 'card'));
+  var head = add(study, el('div', 'row between'));
+  add(head, el('h2', null, '오늘의 학습'));
+  if (set) add(head, el('span', 'chip', 'Day ' + set.seq));
+
+  if (!set) {
+    add(study, el('p', null, stepData(S.step).sets.length
+      ? '이 단계의 준비된 학습을 모두 마쳤어요. 복습으로 이어가 주세요.'
+      : '이 단계의 학습 세트가 아직 준비되지 않았어요.'));
+    var nb = add(study, el('button', 'btn ghost mt12', '단계 변경하기'));
+    nb.onclick = function () { go('settings'); };
+    var nr = add(study, el('button', 'btn soft mt8', '복습할 단어 보기'));
+    nr.onclick = function () { go('reviewIntro'); };
+    add(study, el('p', 'note mt12', '다른 단계 단어를 대신 보여주지 않습니다.'));
+  } else {
+    var pc = add(study, el('div', 'progress mt12'));
+    var pbar = add(pc, el('i'));
+    pbar.style.width = Math.round((cnt.answered / Math.max(cnt.total, 1)) * 100) + '%';
+    var line = add(study, el('div', 'row between mt8'));
+    add(line, el('span', 'note', '단어 ' + cnt.answered + '/' + cnt.total + ' 완료' + (cnt.answered ? ' · 정답 ' + cnt.correct : '')));
+    add(line, cnt.readingDone ? el('span', 'chip', '리딩 완료') : el('span', 'chip gray', '리딩 전'));
+    add(study, el('p', null, '오늘 단어 ' + cnt.total + '개 + 짧은 리딩 1편'));
+    var label = cnt.done ? '오늘 학습 완료 · 다시 보기' : (cnt.answered ? '이어서 학습하기' : '학습 시작하기');
+    var sb = add(study, el('button', 'btn primary mt12', label));
+    sb.onclick = startTodayStudy;
+    if (!cnt.done) add(study, el('p', 'note mt8', '완료 = 퀴즈까지 마친 단어 수'));
+  }
+
+  /* 복습 */
+  var due = dueWords(S.step);
+  var rev = add(w, el('div', 'card tap'));  var rh = add(rev, el('div', 'row between'));
+  var rl = add(rh, el('div', 'row'));
+  add(rl, el('h2', null, '복습할 단어'));
+  if (due.length) add(rl, el('span', 'badge', String(due.length)));
+  var rh2 = add(rev, el('p'));
+  if (due.length) {
+    rh2.textContent = '오늘 복습할 단어 ' + due.length + '개가 기다리고 있어요.';
+    var rb = add(rev, el('button', 'btn soft mt12', '복습 시작하기'));
+    rb.onclick = function () { go('reviewIntro'); };
+  } else {
+    rh2.textContent = '오늘 복습할 단어가 없습니다';
+    var nd = nextDueDate(S.step);
+    if (nd) add(rev, el('div', 'note mt8', '다음 복습: ' + prettyDate(nd) + ' (' + relDay(nd) + ')'));
+    var rb2 = add(rev, el('button', 'btn ghost mt12', '복습 화면 보기'));
+    rb2.onclick = function () { go('reviewIntro'); };
+  }
+  if (due.length === 0) rev.className = 'card';
+  rev.onclick = function (e) {
+    if (e && e.target && e.target.tagName === 'BUTTON') return;
+    go('reviewIntro');
+  };
+  var other = dueCountOtherSteps(S.step);
+  if (other > 0) add(rev, el('div', 'note mt8', '이전 단계에서 배운 단어 ' + other + '개는 기록에 보관되어 있어요.'));
+
+  /* 구동사 */
+  var pvAll = B.phrasal.filter(function (x) { return x.st === S.step; });
+  var pvCard = add(w, el('div', 'card tap'));
+  var ph = add(pvCard, el('div', 'row between'));
+  add(ph, el('h2', null, '구동사 학습'));
+  add(ph, el('span', 'chip gray', pvAll.length ? pvAll.length + '개' : '준비 중'));
+  add(pvCard, el('p', null, pvAll.length ? 'wake up, look for 처럼 원어민이 자주 쓰는 표현을 익혀요.' : '이 단계의 구동사는 준비 중이에요.'));
+  pvCard.onclick = function () { go('phrasal'); };
+
+  /* 기록 */
+  var rc = add(w, el('div', 'card tap'));
+  var rch = add(rc, el('div', 'row between'));
+  add(rch, el('h2', null, '학습 기록'));
+  add(rch, el('span', 'chip', Object.keys(S.wordStates).length + '단어'));
+  add(rc, el('p', null, '지금까지 배운 단어와 단계별 진행, 복습 예정을 봐요.'));
+  rc.onclick = function () { go('records'); };
+
+  /* 하단 */
+  var foot = add(w, el('div', 'btnrow mt8'));
+  var b1 = add(foot, el('button', 'btn ghost small', '단계 · 학년 변경'));
+  b1.style.flex = '1';
+  b1.onclick = function () { go('settings'); };
+  var b2 = add(foot, el('button', 'btn ghost small', '백업 · 복원'));
+  b2.style.flex = '1';
+  b2.onclick = function () { go('backup'); };
+  add(w, el('div', 'stamp', 'LinkTalk Vocabulary Lab · ' + (B.config.contentVersion || '') + ' · ' + B.generated));
+}
+
+/* ==================================================================
+   10. 오늘의 학습 세션
+   ================================================================== */
+function typesFor(mode, words) {
+  var types = ['e2k', 'k2e', 'spell', 'example'];
+  var seed = parseInt(manilaToday().replace(/-/g, ''), 10);
+  var offset = (seed + (mode === 'review' ? 2 : 0)) % 4;
+  return words.map(function (id, i) {
+    var ws = S.wordStates[id];
+    var type = types[(i + offset) % 4];
+    if (mode === 'review' && ws && ws.lastType && ws.lastType === type) {
+      type = types[(i + offset + 1) % 4];
+    }
+    return { id: id, type: type };
+  });
+}
+
+function startTodayStudy() {
+  var set = todaySet();
+  if (!set) { toast('오늘 학습할 세트가 없습니다.'); return; }
+  var t = ensureToday();
+  var remain = set.words.filter(function (id) { return !t.quiz[id]; });
+  if (!remain.length) {
+    if (!t.readingDone && set.readingId) { startReadingOnly(set); return; }
+    /* 오늘 학습을 이미 마쳤다면 같은 단어를 연습 모드로 다시 본다. */
+    UI.session = {
+      mode: 'practice', step: S.step, setId: set.id,
+      items: typesFor('review', set.words), stage: 'cards',
+      cardIdx: 0, quizIdx: 0, results: {}, startedAt: Date.now()
+    };
+    go('study'); return;
+  }
+  UI.session = {
+    mode: 'learn',
+    step: S.step,
+    setId: set.id,
+    items: typesFor('learn', remain),
+    stage: 'cards',
+    cardIdx: 0,
+    quizIdx: 0,
+    results: {},
+    startedAt: Date.now()
+  };
+  go('study');
+}
+
+function startReadingOnly(set) {
+  UI.session = {
+    mode: 'learn', step: S.step, setId: set.id, items: [], stage: 'reading',
+    cardIdx: 0, quizIdx: 0, results: {}, startedAt: Date.now()
+  };
+  go('reading');
+}
+
+function startReviewStudy() {
+  var due = dueWords(S.step);
+  if (!due.length) { toast('오늘 복습할 단어가 없습니다.'); return; }
+  UI.session = {
+    mode: 'review',
+    step: S.step,
+    setId: '',
+    items: typesFor('review', due),
+    stage: 'cards',
+    cardIdx: 0,
+    quizIdx: 0,
+    results: {},
+    startedAt: Date.now(),
+    total: due.length
+  };
+  go('study');
+}
+
+function sessionWord(item) { return B.words[item.id]; }
+
+function renderStudy() {
+  var s = UI.session;
+  if (!s) { go('home'); return; }
+  if (s.stage === 'reading') { UI.screen = 'reading'; renderReading(); return; }
+  if (s.stage === 'quiz') { UI.screen = 'quiz'; renderQuiz(); return; }
+
+  var item = s.items[s.cardIdx];
+  var w = sessionWord(item);
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  var sub = (s.mode === 'review' ? '복습' : '오늘의 학습') + ' · 단어 카드';
+  add(wrap, topbar('단어 ' + (s.cardIdx + 1) + ' / ' + s.items.length, sub, 'home', []));
+
+  var dots = add(wrap, el('div', 'dots'));
+  s.items.forEach(function (_, i) {
+    var d = add(dots, el('i', i <= s.cardIdx ? 'on' : ''));
+  });
+
+  var card = add(wrap, el('div', 'card'));
+  var headRow = add(card, el('div', 'row between'));
+  add(headRow, el('span', 'chip', w.s.replace('_', ' ')));
+  if (w.se.length > 1) add(headRow, el('span', 'chip orange', '다의어 · 뜻 ' + w.se.length + '개'));
+
+  add(card, el('div', 'bigword mt8', w.h));
+  var first = mainSense(w);
+  if (first && first.i) add(card, el('div', 'ipa', first.i));
+
+  w.se.forEach(function (sn) {
+    var box = add(card, el('div', 'sense'));
+    add(box, el('span', 'pos', sn.p || 'word'));
+    add(box, el('div', 'ko', sn.k));
+    if (sn.d) add(box, el('div', 'def', sn.d));
+    if (sn.x) {
+      var ex = add(box, el('div', 'ex'));
+      highlight(ex, sn.x, w.h);
+      if (sn.xk) add(box, el('div', 'exko', sn.xk));
+    }
+  });
+
+  /* 발음 */
+  var audio = add(card, el('div', 'audio'));
+  var ab = add(audio, el('button', 'btn soft small', '🔊 발음 듣기'));
+  ab.onclick = function () { playWord(item.id, ab); };
+  var hasNative = w.se.some(function (x) { return x.a; });
+  add(audio, el('span', hasNative ? 'chip' : 'chip orange', hasNative ? '원어민 음원' : 'TTS 합성'));
+  add(audio, el('div', 'srcnote', hasNative
+    ? '녹음된 원어민 발음입니다.'
+    : '기기의 음성 합성(TTS)으로 읽어 줍니다. 원어민 녹음 음원이 아닙니다.'));
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    var micRow = add(card, el('div', 'audio'));
+    var mb = add(micRow, el('button', 'btn small mic', '🎤 발음 확인 (선택)'));
+    var mres = add(micRow, el('div', 'srcnote', '마이크 버튼을 눌렀을 때만 녹음합니다. 참고용이며 정확도 점수가 아닙니다.'));
+    mb.onclick = function () { checkPronunciation(item.id, mb, mres); };
+  } else {
+    add(card, el('div', 'note mt12', KAKAO_INAPP
+      ? '카톡 안에서는 마이크가 제한될 수 있어요. 오른쪽 아래 ⋯ → 다른 브라우저(크롬/사파리)로 열기로 발음 확인을 쓸 수 있습니다.'
+      : '이 브라우저는 음성 인식을 지원하지 않아요. 발음 듣기와 퀴즈로 학습할 수 있습니다.'));
+  }
+
+  var nav = add(wrap, el('div', 'btnrow mt12'));
+  if (s.cardIdx > 0) {
+    var prev = add(nav, el('button', 'btn ghost', '‹ 이전'));
+    prev.style.flex = '0 0 34%';
+    prev.onclick = function () { s.cardIdx--; renderStudy(); };
+  }
+  var isLast = s.cardIdx >= s.items.length - 1;
+  var next = add(nav, el('button', 'btn primary', isLast ? '퀴즈 시작' : '다음 단어 ›'));
+  next.style.flex = '1';
+  next.onclick = function () {
+    if (isLast) { s.stage = 'quiz'; s.quizIdx = 0; go('quiz'); }
+    else { s.cardIdx++; renderStudy(); }
+  };
+}
+
+function highlight(container, sentence, word) {
+  var re = new RegExp('(^|[^A-Za-z])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')([a-z]{0,3})(?![A-Za-z])', 'i');
+  var m = sentence.match(re);
+  if (!m) { container.textContent = sentence; return; }
+  var start = m.index + m[1].length;
+  var end = start + m[2].length + (m[3] ? m[3].length : 0);
+  add(container, document.createTextNode(sentence.slice(0, start)));
+  add(container, el('b', null, sentence.slice(start, end)));
+  add(container, document.createTextNode(sentence.slice(end)));
+}
+
+/* 지문 안에서 오늘 배운 단어를 모두 강조한다 (textContent 기반, HTML 삽입 없음) */
+function highlightWords(container, text, words) {
+  var list = words.filter(function (w) { return w && w.length > 1; });
+  if (!list.length) { container.textContent = text; return; }
+  var esc = list.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  var re = new RegExp('\\b(' + esc.join('|') + ')(s|es|ed|ing|d)?\\b', 'gi');
+  var last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) add(container, document.createTextNode(text.slice(last, m.index)));
+    add(container, el('b', null, m[0]));
+    last = m.index + m[0].length;
+    if (m.index === re.lastIndex) re.lastIndex++;
+  }
+  if (last < text.length) add(container, document.createTextNode(text.slice(last)));
+}
+
+/* ==================================================================
+   11. 퀴즈
+   ================================================================== */
+function pickDistinct(pool, correctText, need, filterFn) {
+  var seen = {};
+  seen[String(correctText).toLowerCase()] = true;
+  var cands = pool.filter(function (p) {
+    var t = String(filterFn(p) || '');
+    if (!t) return false;
+    if (seen[t.toLowerCase()]) return false;
+    return true;
+  });
+  var out = [];
+  shuffle(cands).forEach(function (p) {
+    if (out.length >= need) return;
+    var t = String(filterFn(p));
+    if (seen[t.toLowerCase()]) return;
+    seen[t.toLowerCase()] = true;
+    out.push(t);
+  });
+  return out;
+}
+
+function buildQuestion(item) {
+  var w = B.words[item.id];
+  var sn = mainSense(w);
+  var pool = stepPool(w.s);
+  var type = item.type;
+
+  if (type === 'e2k') {
+    var correct = sn.k;
+    var samePos = pool.filter(function (p) { return p.pos === sn.p; });
+    var opts = pickDistinct(samePos, correct, 3, function (p) { return p.meaning; });
+    if (opts.length < 3) opts = opts.concat(pickDistinct(pool, correct, 3 - opts.length, function (p) { return p.meaning; }));
+    return {
+      kind: 'choice',
+      title: '이 단어의 뜻으로 알맞은 것을 고르세요',
+      prompt: w.h,
+      sub: sn.i || '',
+      options: shuffle([correct].concat(opts)),
+      answer: correct
+    };
+  }
+  if (type === 'k2e') {
+    var promptText = w.se.map(function (x) { return x.k; }).join(' / ');
+    var opts2 = pickDistinct(pool, w.h, 3, function (p) { return p.h; });
+    return {
+      kind: 'choice',
+      title: '이 뜻에 맞는 영어 단어를 고르세요',
+      prompt: promptText,
+      sub: '',
+      options: shuffle([w.h].concat(opts2)),
+      answer: w.h
+    };
+  }
+  if (type === 'spell') {
+    return {
+      kind: 'input',
+      title: '뜻을 보고 영어 단어를 써 보세요',
+      prompt: sn.k,
+      sub: String(w.h.length) + '글자 · ' + (sn.p || ''),
+      answer: w.h,
+      hint: w.h.charAt(0) + new Array(Math.max(w.h.length, 1)).join('_')
+    };
+  }
+  /* example: 예문 속 빈칸 */
+  var sentence = sn.x || '';
+  var blanked = blankOut(sentence, w.h);
+  if (!blanked) {
+    return buildQuestion({ id: item.id, type: 'k2e' });
+  }
+  var opts3 = pickDistinct(pool, w.h, 3, function (p) { return p.h; });
+  return {
+    kind: 'choice',
+    title: '예문의 빈칸에 알맞은 단어를 고르세요',
+    prompt: '',
+    sub: '',
+    sentence: blanked,
+    options: shuffle([w.h].concat(opts3)),
+    answer: w.h
+  };
+}
+
+function blankOut(sentence, word) {
+  if (!sentence) return '';
+  var re = new RegExp('(^|[^A-Za-z])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')([a-z]{0,3})(?![A-Za-z])', 'i');
+  if (!re.test(sentence)) return '';
+  return sentence.replace(re, function (all, pre, base, suffix) {
+    return pre + '____' + (suffix || '');
+  });
+}
+
+function renderQuiz() {
+  var s = UI.session;
+  if (!s) { go('home'); return; }
+  if (s.quizIdx >= s.items.length) { afterQuiz(); return; }
+  var item = s.items[s.quizIdx];
+  var q = buildQuestion(item);
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('퀴즈 ' + (s.quizIdx + 1) + ' / ' + s.items.length, s.mode === 'review' ? '복습' : '오늘의 학습', 'home', []));
+
+  var card = add(wrap, el('div', 'card'));
+  add(card, el('div', 'qsub', q.title));
+  if (q.prompt) add(card, el('div', 'qbox', q.prompt));
+  if (q.sub) add(card, el('div', 'hint', q.sub));
+  if (q.sentence) {
+    var sb = add(card, el('div', 'blankbox mt8'));
+    var parts = q.sentence.split('____');
+    add(sb, document.createTextNode(parts[0]));
+    add(sb, el('span', 'blank', '____'));
+    add(sb, document.createTextNode(parts.slice(1).join('____')));
+  }
+
+  var fb = add(card, el('div'));
+  var answered = false;
+
+  function record(correct, chosen) {
+    if (answered) return;
+    answered = true;
+    s.results[item.id] = correct ? 'correct' : 'wrong';
+    scheduleWord(item.id, correct, item.type);
+    if (s.mode === 'learn') {
+      var t = ensureToday();
+      t.quiz[item.id] = correct ? 'correct' : 'wrong';
+      saveState();
+    }
+    showFeedback(fb, correct, q, item, s);
+  }
+
+  if (q.kind === 'choice') {
+    var box = add(card, el('div', 'stack'));
+    q.options.forEach(function (opt) {
+      var btn = add(box, el('button', 'option', opt));
+      btn.onclick = function () {
+        var correct = String(opt) === String(q.answer);
+        Array.prototype.forEach.call(box.children, function (c) {
+          c.disabled = true;
+          if (c.textContent === q.answer) c.className = 'option correct';
+        });
+        if (!correct) btn.className = 'option wrong';
+        record(correct, opt);
+      };
+      add(box, btn);
+    });
+  } else {
+    var inp = add(card, el('input', 'input'));
+    inp.type = 'text';
+    inp.autocomplete = 'off';
+    inp.autocapitalize = 'off';
+    inp.spellcheck = false;
+    inp.placeholder = '영어 단어를 입력하세요';
+    inp.style.fontSize = '20px';
+    inp.style.fontWeight = '700';
+    var hint = add(card, el('div', 'hint', '힌트: ' + q.hint));
+    var sub = add(card, el('button', 'btn primary mt12', '확인'));
+    function submit() {
+      if (answered) return;
+      var val = norm(inp.value);
+      if (!val) { toast('단어를 입력해 주세요.'); return; }
+      var w = B.words[item.id];
+      var accepted = [w.h].concat(w.f || []).map(norm);
+      var correct = accepted.indexOf(val) >= 0;
+      inp.disabled = true;
+      sub.disabled = true;
+      inp.style.borderColor = correct ? '#0f9d70' : '#e5534b';
+      record(correct, val);
+    }
+    sub.onclick = submit;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 150);
+  }
+
+  add(wrap, el('div', 'note center mt12', s.mode === 'review' ? '복습 결과는 다음 복습일에 반영됩니다.' : '틀린 단어는 내일 다시 만나요.'));
+}
+
+function showFeedback(container, correct, q, item, s) {
+  clearNode(container);
+  var w = B.words[item.id];
+  var sn = mainSense(w);
+  var box = add(container, el('div', 'feedback ' + (correct ? 'ok' : 'no')));
+  add(box, el('div', null, correct ? '정답이에요!' : '다시 기억해 볼까요?'));
+  add(box, el('div', 'ans', w.h + ' — ' + w.se.map(function (x) { return x.k; }).join(' / ')));
+  if (sn && sn.x) {
+    var ex = add(box, el('div', 'mt8'));
+    add(ex, document.createTextNode(sn.x));
+    if (sn.xk) add(ex, el('div', 'hint', sn.xk));
+  }
+  var nextBtn = add(container, el('button', 'btn primary mt12', '다음 ›'));
+  nextBtn.onclick = function () {
+    s.quizIdx++;
+    if (s.quizIdx >= s.items.length) afterQuiz();
+    else renderQuiz();
+  };
+}
+
+function afterQuiz() {
+  var s = UI.session;
+  if (!s) { go('home'); return; }
+  if (s.mode === 'learn') {
+    var set = todaySet();
+    if (set && set.readingId && B.readings[set.readingId] && !ensureToday().readingDone) {
+      s.stage = 'reading';
+      s.readStage = 'passage';
+      go('reading');
+      return;
+    }
+    finalizeLearn();
+    go('summary');
+    return;
+  }
+  /* 복습·연습 완료 */
+  if (!s.finished) {
+    s.finished = true;
+    var correct = 0;
+    Object.keys(s.results).forEach(function (k) { if (s.results[k] === 'correct') correct++; });
+    pushHistory({
+      type: s.mode === 'practice' ? 'practice' : 'review', step: s.step, setId: s.setId || '',
+      total: s.items.length, correct: correct, reading: null
+    });
+    saveState();
+  }
+  go('summary');
+}
+
+function finalizeLearn() {
+  var t = ensureToday();
+  if (t.done) return;
+  var set = todaySet();
+  var bs = byStepOf(t.step);
+  if (set && bs.done.indexOf(set.id) < 0) bs.done.push(set.id);
+  var sets = stepData(t.step).sets;
+  bs.next = Math.min(bs.done.length, sets.length);
+  t.done = true;
+  var correct = 0, total = 0;
+  Object.keys(t.quiz).forEach(function (k) { total++; if (t.quiz[k] === 'correct') correct++; });
+  pushHistory({
+    type: 'learn', step: t.step, setId: t.setId,
+    total: total, correct: correct, reading: !!t.readingDone
+  });
+  saveState();
+}
+
+/* ==================================================================
+   12. 리딩
+   ================================================================== */
+function renderReading() {
+  var s = UI.session;
+  if (!s) { go('home'); return; }
+  var set = todaySet();
+  var r = set ? B.readings[set.readingId] : null;
+  if (!r) { finalizeLearn(); go('summary'); return; }
+  if (!s.readStage) s.readStage = 'passage';
+
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('오늘의 리딩', '배운 단어가 글 속에서 다시 나와요', 'home', []));
+
+  var card = add(wrap, el('div', 'card'));
+  if (s.readStage === 'passage') {
+    add(card, el('div', 'chip', 'Reading'));
+    add(card, el('h2', 'mt8', r.title));
+    var sentences = String(r.passage).match(/[^.!?]+[.!?]+["']?|\S[^.!?]*$/g) || [String(r.passage)];
+    var chunk = [];
+    var para = '';
+    sentences.forEach(function (sentence) {
+      para += (para ? ' ' : '') + sentence;
+      if (para.length > 260) { chunk.push(para); para = ''; }
+    });
+    if (para) chunk.push(para);
+    chunk.forEach(function (text) {
+      var p = add(card, el('div', 'passage'));
+      highlightWords(p, text, (r.target || []).map(function (id) { return B.words[id] ? B.words[id].h : ''; }));
+    });
+
+    var targets = (r.target || []).filter(function (id) { return B.words[id]; });
+    if (targets.length) {
+      add(card, el('div', 'label', '오늘 배운 단어'));
+      var chips = add(card, el('div', 'row'));
+      chips.style.flexWrap = 'wrap';
+      targets.forEach(function (id) {
+        var b = add(chips, el('button', 'chip', B.words[id].h));
+        b.style.border = '0';
+        b.onclick = function () { playWord(id, b); };
+      });
+    }
+
+    var done = add(card, el('button', 'btn primary mt16', '다 읽었어요 · 문제 풀기'));
+    done.onclick = function () { s.readStage = 'question'; renderReading(); };
+  } else {
+    add(card, el('div', 'qsub', '리딩 문제 · ' + (r.qt === 'detail' ? '세부 내용' : r.qt === 'main_idea' ? '주제 이해' : '내용 이해')));
+    add(card, el('div', 'qbox', r.q));
+    var fb = add(card, el('div'));
+    var answered = false;
+    var box = add(card, el('div', 'stack'));
+    var opts = r.o || [];
+    opts.forEach(function (opt) {
+      var btn = add(box, el('button', 'option', opt));
+      btn.onclick = function () {
+        if (answered) return;
+        answered = true;
+        var correct = String(opt) === String(r.ans);
+        Array.prototype.forEach.call(box.children, function (c) {
+          c.disabled = true;
+          if (c.textContent === r.ans) c.className = 'option correct';
+        });
+        if (!correct) btn.className = 'option wrong';
+        var t = ensureToday();
+        t.readingDone = true;
+        t.readingCorrect = correct;
+        saveState();
+        var b = add(fb, el('div', 'feedback ' + (correct ? 'ok' : 'no')));
+        add(b, el('div', null, correct ? '정답이에요!' : '정답은 아래와 같아요.'));
+        add(b, el('div', 'ans', r.ans));
+        if (r.exp) add(b, el('div', 'mt8', r.exp));
+        var nb = add(fb, el('button', 'btn primary mt12', '오늘 학습 마치기'));
+        nb.onclick = function () { finalizeLearn(); go('summary'); };
+      };
+      add(box, btn);
+    });
+    var link = add(card, el('button', 'linkbtn mt8', '‹ 지문 다시 읽기'));
+    link.onclick = function () { s.readStage = 'passage'; renderReading(); };
+  }
+}
+
+/* ==================================================================
+   13. 요약
+   ================================================================== */
+function renderSummary() {
+  var s = UI.session;
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('오늘의 학습', '', 'home', []));
+
+  var card = add(wrap, el('div', 'card center'));
+  add(card, el('div', 'bigword', s && s.mode === 'review' ? '복습 완료!' : s && s.mode === 'practice' ? '연습 완료!' : '오늘 학습 완료!'));
+  var correct = 0, total = 0;
+  if (s) {
+    Object.keys(s.results || {}).forEach(function (k) { total++; if (s.results[k] === 'correct') correct++; });
+  }
+  add(card, el('p', null, total
+    ? '정답 ' + correct + ' / ' + total + (s.mode === 'review' ? ' · 복습한 단어는 다음 일정에 맞춰 다시 나와요.' : '')
+    : '수고했어요!'));
+
+  var t = (s && s.mode === 'learn') ? ensureToday() : null;
+  if (t) {
+    var kvs = add(wrap, el('div', 'card'));
+    add(kvs, el('h2', null, '오늘 기록'));
+    var kv1 = add(kvs, el('div', 'kv'));
+    add(kv1, el('span', null, '단어'));
+    add(kv1, el('span', null, Object.keys(t.quiz).length + ' / ' + (todaySet() ? todaySet().words.length : 0) + ' 완료'));
+    var kv2 = add(kvs, el('div', 'kv'));
+    add(kv2, el('span', null, '리딩'));
+    add(kv2, el('span', null, t.readingDone ? '완료' : '다음에 이어서'));
+    var kv3 = add(kvs, el('div', 'kv'));
+    add(kv3, el('span', null, '복습 예정'));
+    var due = dueWords(S.step);
+    add(kv3, el('span', null, due.length ? due.length + '개 (오늘)' : '없음'));
+  }
+
+  var goHome = add(wrap, el('button', 'btn primary mt16', '홈으로'));
+  goHome.onclick = function () { UI.session = null; go('home'); };
+  var again = add(wrap, el('button', 'btn ghost mt8', '틀린 단어 다시 보기'));
+  again.onclick = function () { practiceWrong(s); };
+
+  add(wrap, el('div', 'note center mt16', '기록은 이 기기에만 저장됩니다. 기기를 바꾸기 전에 백업해 두세요.'));
+}
+
+function practiceWrong(prev) {
+  var wrongIds = [];
+  if (prev) Object.keys(prev.results || {}).forEach(function (id) {
+    if (prev.results[id] === 'wrong' && B.words[id] && B.words[id].s === S.step) wrongIds.push(id);
+  });
+  if (!wrongIds.length) { toast('다시 볼 단어가 없어요. 모두 정답이었습니다!'); return; }
+  UI.session = {
+    mode: 'practice', step: S.step, setId: '', items: typesFor('review', wrongIds),
+    stage: 'cards', cardIdx: 0, quizIdx: 0, results: {}, startedAt: Date.now()
+  };
+  go('study');
+}
+
+/* ==================================================================
+   14. 복습 안내
+   ================================================================== */
+function renderReviewIntro() {
+  var due = dueWords(S.step);
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('복습할 단어', stepData(S.step).id.replace('_', ' '), 'home', []));
+
+  var card = add(wrap, el('div', 'card'));
+  if (!due.length) {
+    add(card, el('h2', null, '오늘 복습할 단어가 없습니다'));
+    var nd = nextDueDate(S.step);
+    add(card, el('p', null, nd ? '다음 복습은 ' + prettyDate(nd) + ' (' + relDay(nd) + ')입니다. 오늘 새 단어를 더 배워도 좋아요.' : '아직 복습 일정이 없어요. 오늘 학습을 먼저 해 보세요.'));
+    var hb = add(card, el('button', 'btn primary mt12', '오늘 학습하러 가기'));
+    hb.onclick = function () { go('home'); };
+    add(card, el('p', 'note mt12', '복습할 단어가 없을 때 새 단어를 복습처럼 보여주지 않습니다.'));
+  } else {
+    var h = add(card, el('div', 'row between'));
+    add(h, el('h2', null, '오늘 복습 ' + due.length + '개'));
+    add(h, el('span', 'badge', String(due.length)));
+    var ul = add(card, el('ul', 'list mt8'));
+    due.slice(0, 40).forEach(function (id) {
+      var w = B.words[id];
+      var st = S.wordStates[id];
+      var li = add(ul, el('li'));
+      var g = add(li, el('div', 'grow'));
+      add(g, el('div', 'name', w.h));
+      add(g, el('div', 'meta', w.se.map(function (x) { return x.k; }).join(' / ')));
+      add(li, el('span', 'chip ' + (st.wrong ? 'red' : 'gray'), st.wrong ? '틀린 적 있음' : '복습'));
+    });
+    if (due.length > 40) add(card, el('div', 'note mt8', '외 ' + (due.length - 40) + '개'));
+    var b = add(card, el('button', 'btn primary mt12', '복습 시작하기'));
+    b.onclick = startReviewStudy;
+    var ab = add(card, el('button', 'btn ghost mt8', '발음부터 듣기'));
+    ab.onclick = function () { due.slice(0, 12).forEach(function (id, i) { setTimeout(function () { speakWord(id); }, i * 900); }); };
+  }
+  add(wrap, el('div', 'note center mt12', '오답은 다음 날, 연속 정답은 1·3·7·14·30일 간격으로 다시 나옵니다.'));
+}
+
+/* ==================================================================
+   15. 학습 기록
+   ================================================================== */
+function renderRecords() {
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('학습 기록', P.alias, 'home', []));
+
+  var learned = Object.keys(S.wordStates).length;
+  var card = add(wrap, el('div', 'card'));
+  add(card, el('h2', null, '전체'));
+  function kv(label, value) {
+    var r = add(card, el('div', 'kv'));
+    add(r, el('span', null, label));
+    add(r, el('span', null, value));
+  }
+  kv('배운 단어', learned + '개');
+  var due = dueWords(S.step);
+  kv('오늘 복습', due.length + '개');
+  var nd = nextDueDate(S.step);
+  kv('다음 복습일', nd ? prettyDate(nd) : '—');
+  kv('연속 학습일', streakDays() + '일');
+
+  STEPS.forEach(function (st) {
+    var d = stepData(st);
+    var bs = byStepOf(st);
+    var c = add(wrap, el('div', 'card'));
+    var h = add(c, el('div', 'row between'));
+    add(h, el('h2', null, st.replace('_', ' ') + ' · ' + d.label));
+    add(h, el('span', 'chip', bs.done.length + ' / ' + d.sets.length + '일'));
+    var pc = add(c, el('div', 'progress mt12'));
+    var bar = add(pc, el('i'));
+    bar.style.width = Math.round((bs.done.length / Math.max(d.sets.length, 1)) * 100) + '%';
+    var learnedStep = Object.keys(S.wordStates).filter(function (id) { return B.words[id] && B.words[id].s === st; }).length;
+    add(c, el('p', null, '이 단계에서 배운 단어 ' + learnedStep + '개 · 준비된 어휘 ' + d.readyWordCount + '개 (교육과정 전체 ' + d.total + '개)'));
+    if (S.step !== st) {
+      var sw = add(c, el('button', 'linkbtn', '이 단계로 변경'));
+      sw.onclick = function () { changeStep(st); };
+    }
+  });
+
+  var hist = add(wrap, el('div', 'card'));
+  add(hist, el('h2', null, '최근 기록'));
+  if (!S.history.length) add(hist, el('div', 'empty', '아직 학습 기록이 없어요.'));
+  S.history.slice(0, 12).forEach(function (h) {
+    var row = add(hist, el('div', 'kv'));
+    var left = add(row, el('span', null, prettyDate(h.date) + ' · ' + (h.type === 'learn' ? '학습' : h.type === 'review' ? '복습' : '연습')));
+    var right = add(row, el('span', null, (h.total || 0) + '단어 · 정답 ' + (h.correct || 0)));
+    left.style.fontWeight = '600';
+    right.style.fontWeight = '600';
+  });
+
+  var b = add(wrap, el('button', 'btn ghost mt8', '백업 · 복원'));
+  b.onclick = function () { go('backup'); };
+}
+
+function streakDays() {
+  var dates = {};
+  (S.history || []).forEach(function (h) { dates[h.date] = true; });
+  var n = 0, d = manilaToday();
+  while (dates[d]) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+/* ==================================================================
+   16. 단계 · 학년 변경
+   ================================================================== */
+function changeStep(newStep) {
+  if (STEPS.indexOf(newStep) < 0 || newStep === S.step) return;
+  var before = Object.keys(S.wordStates).length;
+  confirmSheet(
+    '학습 단계를 바꿀까요?',
+    '현재: ' + S.step.replace('_', ' ') + ' → ' + newStep.replace('_', ' ') +
+    '\n\n지금까지의 학습·오답·복습 기록(' + before + '단어)은 그대로 보관됩니다. 지우지 않습니다.',
+    '이 단계로 변경',
+    function () {
+      S.step = newStep;
+      P.step = newStep;
+      saveProfiles();
+      S.today = null;                 // 오늘 배정만 새 단계 기준으로 다시 잡음(기록은 유지)
+      ensureToday();
+      saveState();
+      var after = Object.keys(S.wordStates).length;
+      if (after !== before) {
+        toast('기록 확인이 필요합니다. 이전 기록: ' + before + '단어');
+      } else {
+        toast('단계를 ' + newStep.replace('_', ' ') + '로 바꿨어요. 기록 ' + after + '단어 그대로 보관됩니다.');
+      }
+      go('home');
+    }
+  );
+}
+
+function renderSettings() {
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('단계 · 학년 변경', P.alias, 'home', []));
+
+  var card = add(wrap, el('div', 'card'));
+  add(card, el('h2', null, '학습 단계'));
+  add(card, el('p', null, '교육과정 기준 3단계로만 운영합니다 (CEFR 미적용).'));
+  var seg = add(card, el('div', 'seg mt12'));
+  B.steps.forEach(function (sd) {
+    var b = add(seg, el('button', S.step === sd.id ? 'on' : '', sd.id.replace('_', ' ')));
+    add(b, el('small', null, sd.label));
+    b.onclick = function () { changeStep(sd.id); };
+  });
+  add(card, el('div', 'hint', '단계를 바꿔도 기존 학습·오답·복습 기록은 삭제되지 않습니다.'));
+
+  var gcard = add(wrap, el('div', 'card'));
+  add(gcard, el('h2', null, '학년 (참고 정보)'));
+  add(gcard, el('p', null, '학년은 영어 수준과 별개입니다. 콘텐츠는 학습 단계가 결정합니다.'));
+  var sel = add(gcard, el('select', 'input mt12'));
+  GRADE_OPTIONS.forEach(function (g) {
+    var o = add(sel, el('option', null, g));
+    o.value = g;
+    if (g === P.grade) o.selected = true;
+  });
+  var save = add(gcard, el('button', 'btn primary mt12', '저장'));
+  save.onclick = function () {
+    P.grade = sel.value;
+    saveProfiles();
+    toast('학년 정보를 저장했어요.');
+    go('home');
+  };
+
+  var info = add(wrap, el('div', 'card'));
+  add(info, el('h2', null, '프로필'));
+  add(info, el('p', null, P.alias + ' · ' + P.step.replace('_', ' ') + ' · ' + P.grade));
+  var pbtn = add(info, el('button', 'btn ghost mt12', '프로필 전환 · 새 프로필'));
+  pbtn.onclick = function () { go('profiles'); };
+  var bbtn = add(info, el('button', 'btn ghost mt8', '백업 · 복원'));
+  bbtn.onclick = function () { go('backup'); };
+
+  var data = add(wrap, el('div', 'card'));
+  add(data, el('h2', null, '학습 콘텐츠'));
+  add(data, el('p', null, '학습 내용은 링크톡 서버(구글 시트)에서 받아 옵니다. 기기에 저장된 내용을 지우고 최신 내용을 다시 받을 수 있어요.'));
+  var cbtn = add(data, el('button', 'btn ghost mt12', '콘텐츠 새로 받기'));
+  cbtn.onclick = refreshContent;
+  add(data, el('div', 'hint', '학습 기록은 그대로 남습니다.'));
+}
+
+/* ==================================================================
+   17. 구동사
+   ================================================================== */
+function renderPhrasal() {
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('구동사 학습', stepData(S.step).id.replace('_', ' '), 'home', []));
+
+  var list = B.phrasal.filter(function (x) { return x.st === S.step; });
+  var card = add(wrap, el('div', 'card'));
+  if (!list.length) {
+    add(card, el('h2', null, '이 단계의 구동사는 준비 중이에요'));
+    add(card, el('p', null, '현재는 STEP_1 기초 구동사 40개, STEP_2 중등 구동사 60개가 준비되어 있습니다. 다른 단계 표현을 섞어 보여주지 않습니다.'));
+    var other = S.step === 'STEP_3' ? 'STEP_2' : '';
+    if (other) {
+      var b = add(card, el('button', 'btn ghost mt12', other.replace('_', ' ') + ' 구동사 보기 (별도 단계)'));
+      b.onclick = function () {
+        UI.phrasalStep = other;
+        renderPhrasalList(other);
+      };
+    }
+    return;
+  }
+  renderPhrasalList(S.step);
+}
+
+function renderPhrasalList(step) {
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('구동사 학습', step.replace('_', ' '), UI.phrasalStep ? 'phrasal' : 'home', []));
+  var list = B.phrasal.filter(function (x) { return x.st === step; });
+  var doneCount = list.filter(function (x) { return S.phrasalDone[x.id]; }).length;
+  var head = add(wrap, el('div', 'card'));
+  var h = add(head, el('div', 'row between'));
+  add(h, el('h2', null, step.replace('_', ' ') + ' 구동사'));
+  add(h, el('span', 'chip', doneCount + ' / ' + list.length + ' 외움'));
+  add(head, el('p', null, '표현을 누르면 발음을 들려줘요.'));
+  var pc = add(head, el('div', 'progress mt12'));
+  var bar = add(pc, el('i'));
+  bar.style.width = Math.round((doneCount / Math.max(list.length, 1)) * 100) + '%';
+
+  list.forEach(function (pv) {
+    var c = add(wrap, el('div', 'card'));
+    var top = add(c, el('div', 'row between'));
+    var g = add(top, el('div', 'grow'));
+    var name = add(g, el('h2', null, pv.ph));
+    name.style.fontSize = '18px';
+    add(g, el('div', 'meta', pv.k));
+    var chk = add(top, el('button', (S.phrasalDone[pv.id] ? 'btn soft small' : 'btn ghost small'), S.phrasalDone[pv.id] ? '외움 ✓' : '외웠어요'));
+    chk.onclick = function () {
+      S.phrasalDone[pv.id] = !S.phrasalDone[pv.id];
+      saveState();
+      renderPhrasalList(step);
+    };
+    if (pv.x) {
+      var ex = add(c, el('div', 'ex mt8', pv.x));
+      ex.style.fontSize = '14.5px';
+      if (pv.xk) add(c, el('div', 'exko', pv.xk));
+    }
+    var play = add(c, el('button', 'linkbtn', '🔊 ' + (pv.ph.indexOf(' ') >= 0 ? '표현 듣기' : '발음 듣기')));
+    play.onclick = function () { speakText(pv.ph, play); };
+  });
+}
+
+/* ==================================================================
+   18. 백업 / 복원
+   ================================================================== */
+function collectBackup() {
+  var states = {};
+  PROFILES.forEach(function (p) {
+    var raw = storageGet(KEY_STATE + p.id);
+    if (raw) {
+      try { states[p.id] = JSON.parse(raw); } catch (e) { /* skip broken */ }
+    }
+  });
+  return {
+    app: 'LinkTalk Vocabulary Lab',
+    type: 'lt_vocab_backup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    profiles: PROFILES,
+    states: states
+  };
+}
+
+function downloadText(text, filename) {
+  try {
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 1500);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function renderBackup() {
+  var sc = renderTop();
+  var wrap = add(sc, el('div', 'wrap'));
+  add(wrap, topbar('백업 · 복원', '기기를 바꾸기 전에 저장해 두세요', 'home', []));
+
+  var card = add(wrap, el('div', 'card'));
+  add(card, el('h2', null, 'JSON으로 백업'));
+  add(card, el('p', null, '프로필 ' + PROFILES.length + '개와 학습 기록 전체를 파일 하나로 저장합니다.'));
+  var b1 = add(card, el('button', 'btn primary mt12', '백업 파일 저장'));
+  b1.onclick = function () {
+    var data = collectBackup();
+    var text = JSON.stringify(data, null, 2);
+    var ok = downloadText(text, 'LinkTalk_Vocabulary_Lab_backup_' + manilaToday() + '.json');
+    if (!ok) toast('파일 저장이 막혀 있어요. 아래 "복사용 텍스트"를 이용해 주세요.');
+    else toast('백업 파일을 저장했어요.');
+  };
+  var b2 = add(card, el('button', 'btn ghost mt8', '복사용 텍스트 보기'));
+  b2.onclick = function () {
+    var text = JSON.stringify(collectBackup(), null, 2);
+    openSheet(function (sheet) {
+      add(sheet, el('h3', null, '복사용 백업 텍스트'));
+      var ta = add(sheet, el('textarea', 'input', text));
+      ta.readOnly = true;
+      var row = add(sheet, el('div', 'btnrow mt12'));
+      var copy = add(row, el('button', 'btn primary', '전체 선택해서 복사'));
+      copy.onclick = function () { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('복사했어요.'); } catch (e) { toast('길게 눌러 직접 복사해 주세요.'); } };
+      var close = add(row, el('button', 'btn ghost', '닫기'));
+      close.onclick = closeModal;
+    });
+  };
+
+  var rcard = add(wrap, el('div', 'card'));
+  add(rcard, el('h2', null, '복원'));
+  add(rcard, el('p', null, '백업 파일을 고르거나, 텍스트를 붙여 넣어 복원합니다. 현재 기록은 먼저 따로 보관됩니다.'));
+  var file = add(rcard, el('input', 'input mt8'));
+  file.type = 'file';
+  file.accept = '.json,application/json,text/plain';
+  file.onchange = function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { restoreFromText(String(reader.result || '')); };
+    reader.onerror = function () { toast('파일을 읽지 못했어요.'); };
+    reader.readAsText(f);
+  };
+  var paste = add(rcard, el('button', 'btn ghost mt8', '텍스트로 복원'));
+  paste.onclick = function () {
+    openSheet(function (sheet) {
+      add(sheet, el('h3', null, '백업 텍스트 붙여 넣기'));
+      var ta = add(sheet, el('textarea', 'input'));
+      ta.placeholder = '여기에 백업 JSON을 붙여 넣으세요';
+      var row = add(sheet, el('div', 'btnrow mt12'));
+      var ok = add(row, el('button', 'btn primary', '복원'));
+      ok.onclick = function () { closeModal(); restoreFromText(ta.value); };
+      var c = add(row, el('button', 'btn ghost', '취소'));
+      c.onclick = closeModal;
+    });
+  };
+
+  var dc = add(wrap, el('div', 'card'));
+  add(dc, el('h2', null, '이 프로필 기록 지우기'));
+  add(dc, el('p', null, '이 기기의 ' + P.alias + ' 학습 기록만 삭제합니다. 되돌릴 수 없어요.'));
+  var del = add(dc, el('button', 'btn ghost mt12', '학습 기록 삭제'));
+  del.onclick = function () {
+    confirmSheet('기록을 지울까요?', P.alias + '의 학습·복습 기록이 모두 삭제됩니다. 백업 파일이 있으면 나중에 복원할 수 있어요.', '삭제', function () {
+      storageRemove(KEY_STATE + P.id);
+      S = defaultState(P.step);
+      saveState();
+      toast('기록을 지웠어요.');
+      go('home');
+    }, true);
+  };
+  add(wrap, el('div', 'note center mt12', '기록은 이 브라우저에만 저장됩니다. 카카오톡 인앱 브라우저와 크롬은 저장 공간이 서로 다릅니다.'));
+}
+
+function restoreFromText(text) {
+  var data;
+  try { data = JSON.parse(text); }
+  catch (e) { toast('백업 형식이 올바르지 않아요.'); return; }
+  if (!data || data.type !== 'lt_vocab_backup' || !data.profiles || !data.states) {
+    toast('LinkTalk Vocabulary Lab 백업 파일이 아니에요.');
+    return;
+  }
+  var profiles = [];
+  (data.profiles || []).forEach(function (p) {
+    var np = normalizeProfile(p);
+    if (np) profiles.push(np);
+  });
+  if (!profiles.length) { toast('복원할 프로필이 없어요.'); return; }
+  var counts = profiles.map(function (p) {
+    var st = data.states[p.id] || {};
+    return p.alias + ': ' + Object.keys(st.wordStates || {}).length + '단어';
+  }).join(', ');
+  confirmSheet('백업을 복원할까요?', counts + '\n\n지금 이 기기의 기록은 복원 전에 따로 보관됩니다.', '복원', function () {
+    try {
+      storageSet(KEY_PRE_RESTORE, JSON.stringify(collectBackup()));
+    } catch (e) {}
+    PROFILES = profiles;
+    saveProfiles();
+    profiles.forEach(function (p) {
+      var st = data.states[p.id];
+      if (st) storageSet(KEY_STATE + p.id, JSON.stringify(normalizeState(st)));
+    });
+    toast('복원했어요.');
+    enterProfile(profiles[0].id);
+  });
+}
+
+/* ==================================================================
+   19. 발음 (원어민 음원 / TTS / 음성인식)
+   ================================================================== */
+var voicesCache = null;
+function englishVoice() {
+  if (!window.speechSynthesis) return null;
+  if (!voicesCache) voicesCache = window.speechSynthesis.getVoices() || [];
+  var prefer = ['Samantha', 'Google US English', 'Microsoft Aria', 'Karen', 'Moira'];
+  var en = voicesCache.filter(function (v) { return /en[-_]US|en[-_]GB|en[-_]AU/i.test(v.lang); });
+  for (var i = 0; i < prefer.length; i++) {
+    for (var j = 0; j < en.length; j++) if (en[j].name.indexOf(prefer[i]) >= 0) return en[j];
+  }
+  return en[0] || null;
+}
+if (window.speechSynthesis) {
+  try { window.speechSynthesis.onvoiceschanged = function () { voicesCache = window.speechSynthesis.getVoices() || []; }; } catch (e) {}
+}
+
+function speakText(text, btn) {
+  /* 원어민 녹음 음원이 없을 때 쓰는 TTS */
+  if (!window.speechSynthesis) { toast('이 브라우저에서는 소리를 재생할 수 없어요.'); return; }
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    u.pitch = 1;
+    var v = englishVoice();
+    if (v) u.voice = v;
+    if (btn) { btn.classList.add('on'); u.onend = function () { btn.classList.remove('on'); }; u.onerror = function () { btn.classList.remove('on'); }; }
+    window.speechSynthesis.speak(u);
+  } catch (e) { toast('소리를 재생하지 못했어요.'); }
+}
+
+function speakWord(id) {
+  var w = B.words[id];
+  if (!w) return;
+  var sn = mainSense(w);
+  if (sn && sn.a) {
+    try { new Audio(sn.a).play(); return; } catch (e) {}
+  }
+  speakText(w.h);
+}
+
+function playWord(id, btn) {
+  var w = B.words[id];
+  if (!w) return;
+  var sn = mainSense(w);
+  if (sn && sn.a) {
+    try {
+      var a = new Audio(sn.a);
+      if (btn) { btn.classList.add('on'); a.onended = function () { btn.classList.remove('on'); }; }
+      a.play();
+      return;
+    } catch (e) { /* fall through to TTS */ }
+  }
+  speakText(w.h, btn);
+}
+
+function checkPronunciation(id, btn, note) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않아요.'); return; }
+  var w = B.words[id];
+  try {
+    var rec = new SR();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    btn.classList.add('on');
+    note.textContent = '듣고 있어요… (한 번만)';
+    rec.onresult = function (ev) {
+      btn.classList.remove('on');
+      var said = ev.results[0][0].transcript || '';
+      var ok = [w.h].concat(w.f || []).some(function (f) { return norm(f) === norm(said); });
+      note.textContent = '인식: "' + said + '" — ' + (ok ? '잘 말했어요!' : '다시 한 번 천천히 말해 보세요.') + ' (참고용, 정확도 점수가 아니에요)';
+    };
+    rec.onerror = function (e) {
+      btn.classList.remove('on');
+      note.textContent = '마이크를 사용할 수 없어요 (' + (e.error || '권한') + '). 발음 듣기로 계속 학습할 수 있습니다.';
+    };
+    rec.onend = function () { btn.classList.remove('on'); };
+    rec.start();
+  } catch (e) {
+    btn.classList.remove('on');
+    note.textContent = '음성 인식을 시작하지 못했어요. 학습은 그대로 진행할 수 있습니다.';
+  }
+}
+
+/* ==================================================================
+   20. 테스트용 노출 / 시작
+   ================================================================== */
+window.VLAB = {  shuffle: shuffle,
+  loadBundle: loadBundle,
+  loadByJsonp: loadByJsonp,
+  loadByFetch: loadByFetch,
+  bundleSource: function () { return BUNDLE_SOURCE; },
+  cacheKey: KEY_BUNDLE_CACHE,
+  isKakao: KAKAO_INAPP,
+  saveBundleCache: saveBundleCache,
+  addDays: addDays,
+  manilaToday: manilaToday,
+  norm: norm,
+  nextInterval: nextInterval,
+  scheduleWord: scheduleWord,
+  dueWords: dueWords,
+  getState: function () { return S; },
+  getProfiles: function () { return PROFILES; },
+  setBundle: function (b) { B = b; },
+  boot: boot,
+  go: go,
+  store: {
+    get: storageGet, set: storageSet, remove: storageRemove,
+    KEY_PROFILES: KEY_PROFILES, KEY_STATE: KEY_STATE
+  },
+  buildQuestion: buildQuestion,
+  todayCount: todayCount,
+  ensureToday: ensureToday,
+  todaySet: todaySet,
+  stepData: stepData,
+  stepPool: stepPool,
+  finalizeLearn: finalizeLearn,
+  enterProfile: enterProfile
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+/* 오프라인/복귀 안내 */
+window.addEventListener('offline', function () {
+  toast('인터넷 연결이 끊겼어요. 이미 받은 학습은 계속할 수 있고, 기록은 기기에 저장됩니다.');
+});
+window.addEventListener('online', function () {
+  toast('다시 연결됐어요.');
+});
+})();
+</script>
+</body>
+</html>
