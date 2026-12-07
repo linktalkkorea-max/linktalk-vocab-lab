@@ -169,6 +169,18 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,#8a9aa4 50%)
 .note{font-size:12.5px;color:var(--muted);line-height:1.6}
 .divider{height:1px;background:var(--line);margin:16px 0}
 .hint{font-size:12px;color:#8b9aa3;margin-top:6px}
+/* 설정 → 홈 화면에서 바로 시작 */
+.a2hs-btns{display:flex;gap:9px}
+.a2hs-btns .btn{font-size:14.5px;padding:13px 10px}
+.a2hs-note{background:var(--orange-soft);color:#7a5312;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:12.5px;font-weight:600;line-height:1.6}
+.a2hs-guide{background:#f7faf9;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.a2hs-steps{margin:10px 0 0;padding:0;list-style:none}
+.a2hs-steps li{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:13.5px;line-height:1.5}
+.a2hs-steps li + li{border-top:1px dashed var(--line)}
+.a2hs-steps .num{flex:none;width:21px;height:21px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.a2hs-steps .grow{flex:1;min-width:0}
+.a2hs-steps b{font-weight:800;color:var(--green-dark)}
+.a2hs-url{font-size:11.5px;color:#8b9aa3;margin-top:9px;word-break:break-all;-webkit-user-select:all;user-select:all}
 .stamp{font-size:11.5px;color:#93a3ac;text-align:center;margin:22px 0 6px}
 .mic{background:var(--orange-soft);color:#9a5a05}
 .mic.on{background:var(--orange);color:#fff}
@@ -1914,6 +1926,126 @@ function changeStep(newStep) {
   );
 }
 
+/* ==================================================================
+   16-1. 홈 화면에서 바로 시작 (Add to Home Screen)
+   ================================================================== */
+var HOME_APP_URL = 'https://linktalkkorea-max.github.io/linktalk-vocab-lab/';
+var HOME_APP_TITLE = 'LinkTalk Vocabulary Lab';
+
+/* 아이폰·아이패드인지 — 아이패드(iPadOS 13+)는 데스크톱(Mac)으로 보이므로 터치 여부로 가른다. */
+function isIOSDevice() {
+  var ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/i.test(ua)) return true;
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+}
+
+/* 링크 복사 — navigator.clipboard가 막힌 브라우저(카톡 인앱 등)는
+   임시 textarea + execCommand('copy')로 한 번 더 시도한다. */
+function copyHomeAppLink(done) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = HOME_APP_URL;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, HOME_APP_URL.length);
+      ok = !!(document.execCommand && document.execCommand('copy'));
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(!!ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(HOME_APP_URL).then(function () { done(true); }, fallback);
+  } else {
+    fallback();
+  }
+}
+
+function copyHomeAppLinkToast() {
+  copyHomeAppLink(function (ok) {
+    toast(ok ? '복사되었습니다! Chrome 또는 Safari 주소창에 붙여넣어 주세요.'
+             : '복사가 막혀 있어요. 주소창에 ' + HOME_APP_URL + ' 을 입력해 주세요.');
+  });
+}
+
+/* 공유하기 — 휴대폰 공유 시트를 연다. 지원하지 않으면 링크 복사로 대신한다. */
+function shareHomeAppLink() {
+  if (!navigator.share) { copyHomeAppLinkToast(); return; }
+  try {
+    var res = navigator.share({ title: HOME_APP_TITLE, url: HOME_APP_URL });
+    if (res && res.catch) res.catch(function (err) {
+      if (err && /abort/i.test(String(err.name || ''))) return;   /* 사용자가 공유를 닫음 */
+      copyHomeAppLinkToast();
+    });
+  } catch (e) { copyHomeAppLinkToast(); }
+}
+
+/* 한 줄 안내 — '|'로 감싼 부분만 굵게 */
+function a2hsStep(list, num, text) {
+  var li = add(list, el('li'));
+  add(li, el('span', 'num', num));
+  var body = add(li, el('span', 'grow'));
+  String(text).split('|').forEach(function (part, i) {
+    if (!part) return;
+    if (i % 2) add(body, el('b', null, part));
+    else body.appendChild(document.createTextNode(part));
+  });
+  return li;
+}
+
+function renderHomeScreenCard(wrap) {
+  var card = add(wrap, el('div', 'card'));
+  add(card, el('h2', null, '📱 홈 화면에서 바로 시작'));
+  add(card, el('p', null, '아이콘을 추가하면 링크를 찾을 필요 없이 바로 들어올 수 있어요.'));
+
+  var btns = add(card, el('div', 'a2hs-btns mt12'));
+  var share = add(btns, el('button', 'btn soft', '공유하기'));
+  share.onclick = shareHomeAppLink;
+  var copy = add(btns, el('button', 'btn ghost', '🔗 링크 주소 복사'));
+  copy.onclick = copyHomeAppLinkToast;
+
+  add(card, el('div', 'a2hs-note', "카톡·쓰레드 안에서 연 화면에서는 추가 메뉴가 안 보일 수 있어요. '링크 주소 복사'를 누른 뒤 Chrome(안드로이드) 또는 Safari(아이폰)에서 열어 주세요."));
+
+  var guide = add(card, el('div', 'a2hs-guide'));
+  var seg = add(guide, el('div', 'seg'));
+  var bA = add(seg, el('button', null, 'Android'));
+  add(bA, el('small', null, 'Chrome · 삼성 인터넷'));
+  var bI = add(seg, el('button', null, 'iPhone'));
+  add(bI, el('small', null, 'Safari'));
+
+  var paneA = add(guide, el('ul', 'a2hs-steps'));
+  a2hsStep(paneA, '1', 'Chrome에서 주소 열기');
+  a2hsStep(paneA, '2', "오른쪽 위 |메뉴(⋮)| → |'홈 화면에 추가'|");
+  a2hsStep(paneA, '3', "|'설치'| 또는 |'추가'| 를 눌러 확인");
+
+  var paneI = add(guide, el('ul', 'a2hs-steps'));
+  a2hsStep(paneI, '1', 'Safari에서 주소 열기');
+  a2hsStep(paneI, '2', "아래쪽 |공유 버튼(□↑)| → |'홈 화면에 추가'|");
+  a2hsStep(paneI, '3', "오른쪽 위 |'추가'| 를 눌러 확인");
+
+  function showTab(which) {
+    var android = which !== 'ios';
+    bA.className = android ? 'on' : '';
+    bI.className = android ? '' : 'on';
+    bA.setAttribute('aria-pressed', android ? 'true' : 'false');
+    bI.setAttribute('aria-pressed', android ? 'false' : 'true');
+    paneA.hidden = !android;
+    paneI.hidden = android;
+  }
+  bA.onclick = function () { showTab('android'); };
+  bI.onclick = function () { showTab('ios'); };
+  showTab(isIOSDevice() ? 'ios' : 'android');
+
+  add(card, el('div', 'a2hs-url', HOME_APP_URL));
+  return card;
+}
+
 function renderSettings() {
   var sc = renderTop();
   var wrap = add(sc, el('div', 'wrap'));
@@ -1947,6 +2079,8 @@ function renderSettings() {
     toast('학년 정보를 저장했어요.');
     go('home');
   };
+
+  renderHomeScreenCard(wrap);
 
   var info = add(wrap, el('div', 'card'));
   add(info, el('h2', null, '프로필'));
@@ -2651,6 +2785,10 @@ window.VLAB = {  shuffle: shuffle,
   cacheKey: KEY_BUNDLE_CACHE,
   isKakao: KAKAO_INAPP,
   saveBundleCache: saveBundleCache,
+  homeAppUrl: HOME_APP_URL,
+  isIOSDevice: isIOSDevice,
+  copyHomeAppLink: copyHomeAppLink,
+  shareHomeAppLink: shareHomeAppLink,
   rec: {
     supported: recorderSupported,
     pickMime: pickRecMime,
