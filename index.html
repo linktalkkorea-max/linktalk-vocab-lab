@@ -2291,7 +2291,9 @@ function speakWord(id) {
    버튼 하나가 🔊 지문 듣기 ↔ ⏹️ 멈춤으로 바뀌고, 다 읽거나 화면을 벗어나면
    speechSynthesis.cancel()로 정리한 뒤 버튼을 되돌린다. */
 var passageBtn = null;              // 지금 읽고 있는 지문의 버튼 (null이면 멈춘 상태)
+var passageSeq = 0;                 // 재생 세션 번호 — 취소된 발화의 onend가 새 재생을 끄지 않게
 function stopPassage() {
+  passageSeq++;
   if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   var b = passageBtn;
   passageBtn = null;
@@ -2307,17 +2309,17 @@ function speakPassage(text, btn) {
   stopPassage();
   try {
     var u = new SpeechSynthesisUtterance(String(text || ''));
+    var seq = ++passageSeq;
     u.lang = 'en-US';
     u.rate = 0.9;
     u.pitch = 1;
     var v = englishVoice();
     if (v) u.voice = v;
-    u.onend = function () { if (passageBtn === btn) stopPassage(); };
-    u.onerror = function () { if (passageBtn === btn) stopPassage(); };
+    u.onend = function () { if (passageSeq === seq) stopPassage(); };
+    u.onerror = function () { if (passageSeq === seq) stopPassage(); };
     passageBtn = btn;
     btn.textContent = '⏹️ 멈춤';
     btn.classList.add('on');
-    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch (e) { stopPassage(); toast('소리를 재생하지 못했어요.'); }
 }
