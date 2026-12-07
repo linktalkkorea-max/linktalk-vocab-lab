@@ -132,6 +132,18 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,#8a9aa4 50%)
 .passage{font-size:16.5px;line-height:1.85;margin:10px 0 0;word-break:normal;overflow-wrap:break-word}
 .passage + .passage{margin-top:10px}
 .passage b{color:var(--green-dark);background:var(--green-soft);border-radius:4px;padding:0 2px;font-weight:800}
+/* 단어 카드: 모바일 한 화면에 조금 더 들어오도록 카드 안쪽 여백만 살짝 줄인다(글자 크기는 가독성 유지) */
+.card.studycard{padding:14px 15px 15px}
+.card.studycard .bigword{font-size:38px;letter-spacing:-1px}
+.card.studycard .sense{margin-top:11px;padding-top:11px}
+.card.studycard .sense:first-of-type{margin-top:6px;padding-top:0}
+.card.studycard .sense .ko{font-size:19px;margin-top:6px}
+.card.studycard .sense .ex{margin-top:7px;line-height:1.5}
+.card.studycard .audio{margin-top:12px;gap:8px}
+.card.studycard .audio .srcnote{margin-top:2px}
+.passagebar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.passagebar .btn.small{padding:9px 12px;font-size:13px}
+.btn.soft.on{background:var(--green);color:#fff}
 .toast{
   position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
   background:#20343d;color:#fff;padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:600;
@@ -171,6 +183,8 @@ textarea.input{min-height:120px;resize:vertical;font-size:13px;line-height:1.5}
   #screen{max-width:680px}
   .bigword{font-size:50px}
   .card{padding:22px}
+  .card.studycard{padding:20px 22px}
+  .card.studycard .bigword{font-size:48px}
 }
 </style>
 <style>
@@ -305,6 +319,10 @@ var UI = { screen: 'boot', session: null, error: '' };
 var poolCache = {};
 var STEPS = ['STEP_1', 'STEP_2', 'STEP_3'];
 var GRADE_OPTIONS = ['선택 안 함', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
+/* 🗣️ 말하기 체크(SpeechRecognition) 화면 노출 스위치.
+   false면 버튼·안내만 감추고, checkPronunciation() 등 인식 로직은 지우지 않고 그대로 둔다.
+   다시 보여 주려면 true로 바꾸면 된다(녹음 버튼과의 마이크 조율도 그대로 살아 있다). */
+var SHOW_SPEECH_CHECK = false;
 
 function uid() {
   return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -598,9 +616,16 @@ function pushHistory(entry) {
 function go(screen) {
   releaseRecording();          // 재생 정지 · Blob URL 해지 · 마이크 반납
   abortSpeechRecognition();
+  stopPassage();               // 지문 듣기 중이었으면 멈춘다
   UI.screen = screen;
   render();
-  window.scrollTo(0, 0);
+  scrollToTop();
+}
+/* 화면·단계·문항이 바뀌어 새로 그려질 때만 맨 위로 올린다.
+   같은 단어 카드에서 발음 듣기·내 발음 녹음 버튼만 바뀌는 경우에는 부르지 않아
+   보고 있던 위치가 튀지 않는다. */
+function scrollToTop() {
+  try { window.scrollTo(0, 0); } catch (e) {}
 }
 var toastTimer = null;
 function toast(msg) {
@@ -1063,7 +1088,7 @@ function renderHome() {
   /* 카톡 인앱 브라우저 안내 (세션에 한 번, 닫을 수 있음) */
   if (KAKAO_INAPP && !kakaoNoticeHidden()) {
     var kn = add(w, el('div', 'notice'));
-    add(kn, el('div', 'nt', '카톡 안에서는 마이크가 제한될 수 있어요. 내 발음 녹음·말하기 체크를 쓰시려면 오른쪽 아래 ⋯ → 다른 브라우저(크롬/사파리)로 열기를 눌러 주세요'));
+    add(kn, el('div', 'nt', '카톡 안에서는 마이크가 제한될 수 있어요. 내 발음 녹음을 쓰시려면 오른쪽 아래 ⋯ → 다른 브라우저(크롬/사파리)로 열기를 눌러 주세요'));
     var nx = add(kn, el('button', 'nx', '×'));
     nx.setAttribute('aria-label', '안내 닫기');
     nx.onclick = function () { hideKakaoNotice(); kn.parentNode.removeChild(kn); };
@@ -1250,7 +1275,7 @@ function renderStudy() {
     var d = add(dots, el('i', i <= s.cardIdx ? 'on' : ''));
   });
 
-  var card = add(wrap, el('div', 'card'));
+  var card = add(wrap, el('div', 'card studycard'));
   var headRow = add(card, el('div', 'row between'));
   add(headRow, el('span', 'chip', w.s.replace('_', ' ')));
   if (w.se.length > 1) add(headRow, el('span', 'chip orange', '다의어 · 뜻 ' + w.se.length + '개'));
@@ -1293,14 +1318,15 @@ function renderStudy() {
     add(card, el('div', 'note mt12', '이 브라우저에서는 내 발음 녹음을 쓸 수 없어요. 🔊 발음 듣기와 퀴즈로 학습할 수 있습니다.'));
   }
 
-  /* 말하기 체크 (SpeechRecognition, 참고용) — 녹음 버튼과 따로 둔다 */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* 말하기 체크 (SpeechRecognition, 참고용) — 녹음 버튼과 따로 둔다.
+     SHOW_SPEECH_CHECK=false면 화면에서만 감추고, checkPronunciation() 등 인식 로직은 그대로 남긴다. */
+  var SR = SHOW_SPEECH_CHECK ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
   if (SR) {
     var micRow = add(card, el('div', 'audio'));
     var mb = add(micRow, el('button', 'btn small mic', '🗣️ 말하기 체크 (참고용)'));
     var mres = add(micRow, el('div', 'srcnote', '마이크 버튼을 눌렀을 때만 듣습니다. 참고용이며 정확도 점수가 아닙니다.'));
     mb.onclick = function () { checkPronunciation(item.id, mb, mres); };
-  } else {
+  } else if (SHOW_SPEECH_CHECK) {
     add(card, el('div', 'note mt12', KAKAO_INAPP
       ? '카톡 안에서는 마이크가 제한될 수 있어요. 오른쪽 아래 ⋯ → 다른 브라우저(크롬/사파리)로 열기로 말하기 체크를 쓸 수 있습니다.'
       : '이 브라우저는 음성 인식을 지원하지 않아요. 발음 듣기와 퀴즈로 학습할 수 있습니다.'));
@@ -1310,14 +1336,14 @@ function renderStudy() {
   if (s.cardIdx > 0) {
     var prev = add(nav, el('button', 'btn ghost', '‹ 이전'));
     prev.style.flex = '0 0 34%';
-    prev.onclick = function () { s.cardIdx--; renderStudy(); };
+    prev.onclick = function () { s.cardIdx--; renderStudy(); scrollToTop(); };
   }
   var isLast = s.cardIdx >= s.items.length - 1;
   var next = add(nav, el('button', 'btn primary', isLast ? '퀴즈 시작' : '다음 단어 ›'));
   next.style.flex = '1';
   next.onclick = function () {
     if (isLast) { s.stage = 'quiz'; s.quizIdx = 0; go('quiz'); }
-    else { s.cardIdx++; renderStudy(); }
+    else { s.cardIdx++; renderStudy(); scrollToTop(); }
   };
 }
 
@@ -1560,7 +1586,7 @@ function showFeedback(container, correct, q, item, s) {
   nextBtn.onclick = function () {
     s.quizIdx++;
     if (s.quizIdx >= s.items.length) afterQuiz();
-    else renderQuiz();
+    else { renderQuiz(); scrollToTop(); }
   };
 }
 
@@ -1621,6 +1647,7 @@ function renderReading() {
   var r = set ? B.readings[set.readingId] : null;
   if (!r) { finalizeLearn(); go('summary'); return; }
   if (!s.readStage) s.readStage = 'passage';
+  stopPassage();          // 단계가 바뀌면 읽어 주던 지문은 멈춘다
 
   var sc = renderTop();
   var wrap = add(sc, el('div', 'wrap'));
@@ -1628,7 +1655,11 @@ function renderReading() {
 
   var card = add(wrap, el('div', 'card'));
   if (s.readStage === 'passage') {
-    add(card, el('div', 'chip', 'Reading'));
+    var rbar = add(card, el('div', 'passagebar'));
+    add(rbar, el('span', 'chip', 'Reading'));
+    var lb = add(rbar, el('button', 'btn soft small', '🔊 지문 듣기'));
+    lb.setAttribute('aria-label', '지문 전체 듣기');
+    lb.onclick = function () { speakPassage(r.passage, lb); };
     add(card, el('h2', 'mt8', r.title));
     var sentences = String(r.passage).match(/[^.!?]+[.!?]+["']?|\S[^.!?]*$/g) || [String(r.passage)];
     var chunk = [];
@@ -1656,7 +1687,7 @@ function renderReading() {
     }
 
     var done = add(card, el('button', 'btn primary mt16', '다 읽었어요 · 문제 풀기'));
-    done.onclick = function () { s.readStage = 'question'; renderReading(); };
+    done.onclick = function () { s.readStage = 'question'; renderReading(); scrollToTop(); };
   } else {
     add(card, el('div', 'qsub', '리딩 문제 · ' + (r.qt === 'detail' ? '세부 내용' : r.qt === 'main_idea' ? '주제 이해' : '내용 이해')));
     add(card, el('div', 'qbox', r.q));
@@ -1689,7 +1720,7 @@ function renderReading() {
       add(box, btn);
     });
     var link = add(card, el('button', 'linkbtn mt8', '‹ 지문 다시 읽기'));
-    link.onclick = function () { s.readStage = 'passage'; renderReading(); };
+    link.onclick = function () { s.readStage = 'passage'; renderReading(); scrollToTop(); };
   }
 }
 
@@ -2256,6 +2287,41 @@ function speakWord(id) {
   speakText(w.h);
 }
 
+/* ── 오늘의 리딩: 지문 전체 읽어 주기(TTS) ─────────────────────────
+   버튼 하나가 🔊 지문 듣기 ↔ ⏹️ 멈춤으로 바뀌고, 다 읽거나 화면을 벗어나면
+   speechSynthesis.cancel()로 정리한 뒤 버튼을 되돌린다. */
+var passageBtn = null;              // 지금 읽고 있는 지문의 버튼 (null이면 멈춘 상태)
+function stopPassage() {
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  var b = passageBtn;
+  passageBtn = null;
+  if (b) {
+    b.textContent = '🔊 지문 듣기';
+    b.classList.remove('on');
+  }
+}
+function speakPassage(text, btn) {
+  if (!btn) return;
+  if (passageBtn === btn) { stopPassage(); return; }     // ⏹️ 멈춤
+  if (!window.speechSynthesis) { toast('이 브라우저에서는 소리를 재생할 수 없어요.'); return; }
+  stopPassage();
+  try {
+    var u = new SpeechSynthesisUtterance(String(text || ''));
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    u.pitch = 1;
+    var v = englishVoice();
+    if (v) u.voice = v;
+    u.onend = function () { if (passageBtn === btn) stopPassage(); };
+    u.onerror = function () { if (passageBtn === btn) stopPassage(); };
+    passageBtn = btn;
+    btn.textContent = '⏹️ 멈춤';
+    btn.classList.add('on');
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) { stopPassage(); toast('소리를 재생하지 못했어요.'); }
+}
+
 function playWord(id, btn) {
   var w = B.words[id];
   if (!w) return;
@@ -2600,6 +2666,9 @@ window.VLAB = {  shuffle: shuffle,
     }
   },
   abortSpeech: abortSpeechRecognition,
+  speechCheckVisible: function () { return SHOW_SPEECH_CHECK; },
+  passagePlaying: function () { return !!passageBtn; },
+  stopPassage: stopPassage,
   addDays: addDays,
   manilaToday: manilaToday,
   norm: norm,
